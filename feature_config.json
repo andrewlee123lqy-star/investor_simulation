@@ -1,0 +1,18 @@
+{
+  "schema_version": 1,
+  "dtype": "float32",
+  "layout": "values_then_validity_mask_per_symbol",
+  "missing_value": 0.0,
+  "denominator_epsilon": 1e-8,
+  "features": [
+    {"name": "valuation_gap", "formula": "price_over_valuation_minus_one", "clip": [-1.0, 2.0]},
+    {"name": "return_1d", "formula": "close_return", "days": 1, "clip": [-1.0, 2.0]},
+    {"name": "return_3d", "formula": "close_return", "days": 3, "clip": [-1.0, 2.0]},
+    {"name": "return_7d", "formula": "close_return", "days": 7, "clip": [-1.0, 2.0]},
+    {"name": "volatility", "formula": "garch_sigma", "scale": 0.30, "clip": [0.0, 1.0]},
+    {"name": "reported_profit_change", "formula": "difference_over_abs_previous_report", "clip": [-3.0, 3.0]},
+    {"name": "inventory_gap", "formula": "inventory_over_five_day_capacity_minus_one", "clip": [-1.0, 3.0]},
+    {"name": "cash_weight", "formula": "cash_over_portfolio_nav", "clip": [0.0, 1.0]},
+    {"name": "position_weight", "formula": "position_value_over_portfolio_nav", "clip": [0.0, 1.0]}
+  ]
+}
