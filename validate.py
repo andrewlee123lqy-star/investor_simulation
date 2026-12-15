@@ -1,77 +1,32 @@
-"""Run offline formula parity, feature stress tests and an environment benchmark."""
+"""Validate the current VTETradingHub 1.11.3 market simulator and TradingEnv.
+
+Checks:
+  * deterministic generation and boundary conditions of the portfolio env
+  * current-model invariants (capacity relation, stock floor, CSV-v2 features,
+    quarter rotation / write-off accounting)
+  * feature masks and clipping over a configurable stress run
+  * optional replay of historical ledger rows
+  * precomputed-market step benchmark
+
+C# formula-level parity for the old stage-2 simulator is superseded by the
+Stage-3 forward parity harness in forward_parity/ (model JSON float32 output).
+"""
 
 import argparse
-import csv
-from dataclasses import fields, replace
+import math
+from dataclasses import replace
 from pathlib import Path
-import shutil
-import subprocess
-import tempfile
 from time import perf_counter
 
 import numpy as np
 
 from baseline_eval import audit_history
-from market_sim import DailyInputs, advance_day, generate_market, initial_state, load_history
+from market_sim import (DailyInputs, advance_day, generate_market, initial_state,
+                        load_history, sample_inputs, scenario_for_seed)
 from trading_env import Account, BUY, SELL, TradeConfig, TradingEnv, execute
 
 HERE = Path(__file__).resolve().parent
-
-
-def compare_formulas(csv_file):
-    samples = {}
-    rng = np.random.default_rng(0)
-    with csv_file.open(newline='') as file:
-        for row in csv.DictReader(file):
-            seed, day = int(row['seed']), int(row['day'])
-            if seed not in samples:
-                state = initial_state(rng, 1)
-                for field, value in dict(capacity=30, base_unit_price=50, unit_cost=30, fixed_cost=200,
-                                         initial_cap=12000, share_count=120, price=100, anchor=100,
-                                         variance=0.0004, inventory=150, smoothed_profit=400).items():
-                    setattr(state, field, np.array([value], dtype=float))
-                samples[seed] = state, [], []
-            state, python_prices, csharp_prices = samples[seed]
-            draws = DailyInputs(**{f.name: float(row[f.name]) for f in fields(DailyInputs) if f.name in row})
-            advance_day(state, day, draws)
-            for key in ('price', 'anchor', 'variance', 'inventory', 'smoothed_profit', 'quarter_profit'):
-                actual, expected = float(getattr(state, key)[0]), float(row[key])
-                np.testing.assert_allclose(actual, expected, rtol=2e-5, atol=1e-8 if key == 'variance' else 0.01,
-                                           err_msg=f'{key}, seed {seed}, day {day}')
-            python_prices.append(state.price[0])
-            csharp_prices.append(float(row['price']))
-    py = np.array([v[1] for v in samples.values()])
-    cs = np.array([v[2] for v in samples.values()])
-    assert py.shape == (12, 120)
-    py_vol, cs_vol = (float(np.std(np.diff(np.log(prices), axis=1))) for prices in (py, cs))
-    print(f'C# parity: {py.size} company-days, max price diff {np.abs(py - cs).max():.6g} silver, '
-          f'daily log vol Python {py_vol:.6%}, C# {cs_vol:.6%}')
-
-
-def run_csharp(rimworld, compiler, harmony, vte, hub_dll):
-    managed = rimworld / 'RimWorldWin64_Data' / 'Managed'
-    workshop = rimworld.parent.parent / 'workshop/content/294100'
-    harmony = (harmony or workshop / '1662119905/1.6/Assemblies/0Harmony.dll').resolve()
-    vte = (vte or workshop / '2785616901/1.6/Assemblies/VanillaTradingExpanded.dll').resolve()
-    dll = (hub_dll or rimworld / 'Mods/VTETradingHub/Assemblies/VTETradingHub.dll').resolve()
-    with tempfile.TemporaryDirectory(prefix='vte-eval-') as folder:
-        path = Path(folder)
-        refs = (managed / 'Assembly-CSharp.dll', vte, harmony, dll)
-        for file in (*refs, compiler):
-            if not file.is_file():
-                raise FileNotFoundError(file)
-        shutil.copy2(dll, path)
-        shutil.copy2(harmony, path)
-        exe = path / 'FormulaCheck.exe'
-        subprocess.run([str(compiler), '-nologo', '-out:' + str(exe),
-                        *['-reference:' + str(p) for p in refs], str(HERE / 'FormulaCheck.cs')], check=True)
-        subprocess.run([str(exe), str(managed), str(vte.parent)], cwd=path, check=True)
-        compare_formulas(path / 'csharp-formulas.csv')
-        ledger = next((path / 'VTETradingHub/InvestorLogs').glob('*.csv'))
-        market, rows = load_history(ledger)
-        assert {'Buy', 'Sell', 'Hold'} <= {row['action'] for row in rows}
-        assert any(int(row['filled_shares']) < int(row['requested_shares']) for row in rows)
-        print('C# ledger parity', audit_history(market, rows))
+FEATURE_V2 = HERE / 'feature_config_v2.json'
 
 
 def check_boundaries():
@@ -93,6 +48,12 @@ def check_boundaries():
     for _ in range(6):
         features, *_ = env.step([0])
     assert abs(features[0, 3] - 0.07) < 1e-7 and features[0, 12] == 1
+
+    # v2 feature contract: 11 values + 11 validity flags.
+    env2 = TradingEnv(generate_market(11, 12, 4), feature_config=FEATURE_V2)
+    opening2, _ = env2.reset()
+    assert opening2.shape == (4, 22) and opening2[:, 11:].sum() > 0
+    assert np.isfinite(opening2).all()
 
     cfg = replace(TradeConfig(), fee_rate=0.005, slippage=0.001)
     account = Account(cfg.initial_cash)
@@ -126,6 +87,80 @@ def check_boundaries():
     assert terminated and not truncated and reward < -1
 
 
+def check_market_model():
+    """Current VTEHub 1.11.3 model invariants on synthetic and direct states."""
+    seen = set()
+    for seed in range(40):
+        market = generate_market(seed, 120, 32)
+        seen.add(scenario_for_seed(seed))
+        np.testing.assert_array_equal(market.price, generate_market(seed, 120, 32).price)
+        for array in (market.price, market.valuation, market.volatility, market.inventory,
+                      market.quarter_profit, market.inventory_baseline):
+            assert np.isfinite(array).all(), f'non-finite core array, seed {seed}'
+        # reported_profit_change is missing until a second quarterly report exists.
+        change = market.reported_profit_change
+        assert not np.isinf(change).any() and np.isfinite(change).any()
+        assert (market.price > 0).all() and (market.inventory >= 0).all()
+        assert (market.volatility > 0).all() and (market.inventory_baseline > 0).all()
+        util = market.capacity_utilization
+        days = market.inventory_days
+        assert np.isfinite(util).all() and (util >= 0).all() and (util <= 1).all()
+        valid_days = days[np.isfinite(days)]
+        assert (valid_days >= 0).all()
+        # No stock can be sold below the SupplyCapacity floor; replenishment is at most capacity.
+        assert (market.inventory >= 0).all()
+    assert seen == {'normal', 'high_vol', 'supply_shock', 'capacity_bottleneck', 'trend'}
+
+    # Direct state checks: initial capacity/opening stock and accounting identities.
+    rng = np.random.default_rng(0)
+    s = initial_state(rng, 8, start_day=0)
+    np.testing.assert_allclose(s.supply_capacity, np.round(np.clip(1200.0 / s.reference_price, 1, 200)))
+    np.testing.assert_allclose(s.available, s.supply_capacity * 2.0)
+    np.testing.assert_allclose(s.inventory_cost, s.available * s.reference_price * 0.65)
+    np.testing.assert_allclose(s.quarter_profit, 0.0)
+    # A normal day keeps stock inside [0, 5*capacity], uses at most capacity, and updates features.
+    draws = DailyInputs(demand_roll=np.full(8, 0.5), demand_u=np.full(8, 0.5), sale_factor=np.ones(8),
+                        normal=np.zeros(8))
+    before = s.available.copy()
+    advance_day(s, 0, draws)
+    assert (s.available >= 0).all() and (s.available <= s.supply_capacity * 5 + 1e-9).all()
+    assert (s.used_today <= s.supply_capacity + 1e-9).all() and (s.used_today >= 0).all()
+    assert (s.capacity_utilization >= 0).all() and (s.capacity_utilization <= 1).all()
+    assert np.isfinite(s.quarter_profit).all() and np.isnan(s.inventory_days).all()
+    # Three recorded sales days make inventory_days available on day 4.
+    for day in range(1, 4):
+        d = sample_inputs(np.random.default_rng(day), 8, day=day)
+        advance_day(s, day, d)
+    assert np.isfinite(s.inventory_days).all() and (s.inventory_days >= 0).all()
+
+    # Quarter rotation writes off remaining inventory cost, updates report change, and reopens at 2*cap.
+    rng = np.random.default_rng(5)
+    q = initial_state(rng, 4, start_day=0)
+    for day in range(0, 14):
+        d = sample_inputs(np.random.default_rng(100 + day), 4, day=day)
+        advance_day(q, day, d)
+    old_quarter_profit = q.quarter_profit.copy()
+    old_inventory_cost = q.inventory_cost.copy()
+    rotation = DailyInputs(new_reference_price=np.full(4, 40.0), demand_roll=np.full(4, 0.5),
+                           demand_u=np.full(4, 0.5), sale_factor=np.ones(4))
+    advance_day(q, 15, rotation)
+    assert q.quarter_id == 1
+    assert np.allclose(q.previous_report_profit, old_quarter_profit - old_inventory_cost)
+    # The very first report has no prior report, so its change feature is missing.
+    assert np.isnan(q.reported_profit_change).all()
+    np.testing.assert_allclose(q.reference_price, 40.0)
+    np.testing.assert_allclose(q.supply_capacity, 30.0)
+    # After the new-quarter day settles, stock is within the new plant bounds and quarter P&L restarted.
+    assert (q.available >= 0).all() and (q.available <= q.supply_capacity * 5 + 1e-9).all()
+    assert (q.quarter_profit >= -1e6).all()
+    for day in range(16, 30):
+        d = sample_inputs(np.random.default_rng(200 + day), 4, day=day)
+        advance_day(q, day, d)
+    advance_day(q, 30, DailyInputs(new_reference_price=np.full(4, 80.0), demand_roll=np.full(4, 0.5),
+                                   demand_u=np.full(4, 0.5), sale_factor=np.ones(4)))
+    assert np.isfinite(q.reported_profit_change).all()
+
+
 def math_close(actual, expected):
     return abs(actual - expected) < 1e-12
 
@@ -145,7 +180,7 @@ def stress(seeds, days, stocks):
     count = 0
     for seed in range(seeds):
         mode = 'discrete' if seed % 2 == 0 else 'continuous'
-        env = TradingEnv(action_mode=mode, days=days, stocks=stocks)
+        env = TradingEnv(action_mode=mode, days=days, stocks=stocks, feature_config=FEATURE_V2)
         features, _ = env.reset(seed)
         rng = np.random.default_rng(seed + 100000)
         assert np.isfinite(env.market.price).all() and (env.market.price > 0).all()
@@ -157,14 +192,16 @@ def stress(seeds, days, stocks):
             assert np.isfinite(reward) and np.isfinite(info['nav_after'])
             assert env.account.cash >= 0 and all(p.shares > 0 for p in env.account.positions.values())
             count += 1
-    print(f'Stress: {seeds} episodes, {count} steps in {perf_counter() - started:.2f}s (generation and checks included)')
+    elapsed = perf_counter() - started
+    print(f'Stress: {seeds} episodes, {count} steps in {elapsed:.2f}s '
+          f'({count / elapsed:,.0f} steps/s, generation and checks included)')
 
 
 def benchmark(days, stocks):
     market = generate_market(7, days, stocks)
     rng = np.random.default_rng(8)
     actions = rng.integers(0, 3, (days, stocks))
-    env = TradingEnv(market)
+    env = TradingEnv(market, feature_config=FEATURE_V2)
     env.reset()
     started = perf_counter()
     count = 0
@@ -173,7 +210,8 @@ def benchmark(days, stocks):
         while not env.done:
             env.step(actions[env.row])
             count += 1
-    print(f'Benchmark: {count / (perf_counter() - started):.0f} env steps/s, {stocks} stocks, precomputed market, random actions')
+    print(f'Benchmark: {count / (perf_counter() - started):,.0f} env steps/s, {stocks} stocks, '
+          f'precomputed market, random actions')
 
 
 def main():
@@ -182,23 +220,15 @@ def main():
     parser.add_argument('--days', type=int, default=120)
     parser.add_argument('--stocks', type=int, default=32)
     parser.add_argument('--history', type=Path, action='append', default=[])
-    parser.add_argument('--csharp', action='store_true')
-    parser.add_argument('--rimworld', type=Path, help='RimWorld installation directory, required with --csharp')
-    parser.add_argument('--hub-dll', type=Path, help='VTETradingHub DLL override for C# parity tests')
-    parser.add_argument('--csc', type=Path, default=Path('C:/Windows/Microsoft.NET/Framework64/v4.0.30319/csc.exe'))
-    parser.add_argument('--harmony', type=Path)
-    parser.add_argument('--vte', type=Path)
     args = parser.parse_args()
     if args.seeds < 1 or args.days < 1 or args.stocks < 1:
         parser.error('seeds, days and stocks must be positive')
-    if args.csharp and args.rimworld is None:
-        parser.error('--csharp requires --rimworld')
     check_boundaries()
+    check_market_model()
+    print('Model invariants: PASS')
     for file in args.history:
         market, rows = load_history(file)
         print(file.name, audit_history(market, rows))
-    if args.csharp:
-        run_csharp(args.rimworld.resolve(), args.csc.resolve(), args.harmony, args.vte, args.hub_dll)
     stress(args.seeds, args.days, args.stocks)
     benchmark(args.days, args.stocks)
 

@@ -1,0 +1,56 @@
+{
+  "schema_version": 1,
+  "feature_config": "feature_config_v2.json",
+  "architecture": [11, 16, 8, 1],
+  "hidden_activations": ["tanh", "tanh"],
+  "output_activation": "sigmoid",
+  "teacher_temperature": 8.0,
+  "zero_channels": [7, 8],
+  "zero_channel_reason": "cash_weight/position_weight are kept in the feature contract but excluded from the v1 per-stock attractiveness score; the portfolio layer enforces the game's risk limits.",
+  "seed_pools": {
+    "train": [1000, 1200],
+    "validation": [2000, 2050],
+    "test": [3000, 3300]
+  },
+  "scenario_cycle": ["normal", "high_vol", "supply_shock", "capacity_bottleneck", "trend"],
+  "training": {
+    "epochs": 40,
+    "batch_size": 4096,
+    "learning_rate": 0.002,
+    "weight_decay": 0.0001,
+    "patience": 7,
+    "seed": 20261216
+  },
+  "personas": [
+    {
+      "id": "value",
+      "name": "稳健价值型",
+      "description": "以相对估值折价为主、产能利用率为辅，回撤约束与中等换手。",
+      "teacher": {
+        "weights": {"valuation_gap": -1.0, "capacity_utilization": 0.05},
+        "intercept": -0.06
+      },
+      "portfolio": {"top_k": 2, "target_weight": 0.40, "score_threshold": 0.5}
+    },
+    {
+      "id": "momentum",
+      "name": "景气动量型",
+      "description": "以估值折价为主、叠加近期收益动量与产能利用率，进攻性更强。",
+      "teacher": {
+        "weights": {"valuation_gap": -0.9, "capacity_utilization": 0.1, "return_3d": 0.5, "return_7d": 0.25},
+        "intercept": -0.06
+      },
+      "portfolio": {"top_k": 2, "target_weight": 0.40, "score_threshold": 0.5}
+    },
+    {
+      "id": "defensive",
+      "name": "保守留现型",
+      "description": "更深的估值安全垫与更高的现金保留，惩罚高波动资产。",
+      "teacher": {
+        "weights": {"valuation_gap": -1.0, "capacity_utilization": 0.04, "volatility": -0.5},
+        "intercept": -0.15
+      },
+      "portfolio": {"top_k": 2, "target_weight": 0.35, "score_threshold": 0.5}
+    }
+  ]
+}

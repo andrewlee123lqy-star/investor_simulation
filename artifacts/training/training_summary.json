@@ -1,0 +1,55 @@
+{
+  "seed_pools": {
+    "train": [
+      1000,
+      1200
+    ],
+    "validation": [
+      2000,
+      2050
+    ],
+    "test": [
+      3000,
+      3300
+    ]
+  },
+  "personas": [
+    {
+      "persona_id": "value",
+      "persona_name": "稳健价值型",
+      "metrics": {
+        "train_rows": 768000,
+        "validation_rows": 192000,
+        "teacher_val_mse_baseline": 0.07499945163726807,
+        "best_epoch": 31,
+        "best_val_mse": 1.024513380798453e-06,
+        "val_r2": 0.9999863505363464
+      }
+    },
+    {
+      "persona_id": "momentum",
+      "persona_name": "景气动量型",
+      "metrics": {
+        "train_rows": 768000,
+        "validation_rows": 192000,
+        "teacher_val_mse_baseline": 0.0725608691573143,
+        "best_epoch": 25,
+        "best_val_mse": 1.094393951461825e-06,
+        "val_r2": 0.9999849200248718
+      }
+    },
+    {
+      "persona_id": "defensive",
+      "persona_name": "保守留现型",
+      "metrics": {
+        "train_rows": 768000,
+        "validation_rows": 192000,
+        "teacher_val_mse_baseline": 0.043758098036050797,
+        "best_epoch": 37,
+        "best_val_mse": 2.066994284177781e-06,
+        "val_r2": 0.9999527335166931
+      }
+    }
+  ],
+  "elapsed_seconds": 41.85
+}

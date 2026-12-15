@@ -1,0 +1,45 @@
+{
+  "created_at": "2026-12-16T01:59:04+0800",
+  "test_seeds": [
+    3000,
+    3300
+  ],
+  "days": 120,
+  "stocks": 32,
+  "fee_rate": 0.0,
+  "slippage": 0.0,
+  "rule_threshold": 0.15,
+  "feature_config": "feature_config_v2.json",
+  "feature_config_hash": "fca832a8b7b90851c0fa2d9b86d9cd53aec293ffdc4680b2aa27ef1ec7d38032",
+  "strategies": [
+    "buy_hold",
+    "rule",
+    "random",
+    "value",
+    "momentum",
+    "defensive"
+  ],
+  "seed_pools": {
+    "train": [
+      1000,
+      1200
+    ],
+    "validation": [
+      2000,
+      2050
+    ],
+    "test": [
+      3000,
+      3300
+    ]
+  },
+  "scenario_cycle": [
+    "normal",
+    "high_vol",
+    "supply_shock",
+    "capacity_bottleneck",
+    "trend"
+  ],
+  "elapsed_seconds": 22.8,
+  "mean_step_ms": 8.513
+}

@@ -1,0 +1,26 @@
+{
+  "models": [
+    {
+      "persona": "value",
+      "model_id": "vte-value-v1",
+      "path": "artifacts\\models\\value_model_export.json",
+      "feature_config_hash": "fca832a8b7b90851c0fa2d9b86d9cd53aec293ffdc4680b2aa27ef1ec7d38032"
+    },
+    {
+      "persona": "momentum",
+      "model_id": "vte-momentum-v1",
+      "path": "artifacts\\models\\momentum_model_export.json",
+      "feature_config_hash": "fca832a8b7b90851c0fa2d9b86d9cd53aec293ffdc4680b2aa27ef1ec7d38032"
+    },
+    {
+      "persona": "defensive",
+      "model_id": "vte-defensive-v1",
+      "path": "artifacts\\models\\defensive_model_export.json",
+      "feature_config_hash": "fca832a8b7b90851c0fa2d9b86d9cd53aec293ffdc4680b2aa27ef1ec7d38032"
+    }
+  ],
+  "recommended": "value",
+  "feature_config": "feature_config_v2.json",
+  "feature_config_hash": "fca832a8b7b90851c0fa2d9b86d9cd53aec293ffdc4680b2aa27ef1ec7d38032",
+  "forward_vectors": "artifacts\\forward_vectors.json"
+}

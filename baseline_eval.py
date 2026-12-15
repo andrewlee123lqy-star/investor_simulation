@@ -28,9 +28,9 @@ def metrics(nav, days, trades, initial_cash, ruined):
             'trades': trades, 'ruined': ruined, 'final_nav': nav[-1]}
 
 
-def evaluate(market, strategy, config=TradeConfig(), seed=0, threshold=0.15):
+def evaluate(market, strategy, config=TradeConfig(), seed=0, threshold=0.15, feature_config=None):
     mode = 'continuous' if strategy == 'buy_hold' else 'discrete'
-    env = TradingEnv(market, action_mode=mode, config=config)
+    env = TradingEnv(market, action_mode=mode, config=config, feature_config=feature_config)
     env.reset()
     rng = np.random.default_rng(seed)
     count = len(market.symbols)
@@ -150,6 +150,7 @@ def main():
     source = parser.add_mutually_exclusive_group()
     source.add_argument('--csv', help='Run the same baselines on exported historical quotes')
     source.add_argument('--audit-csv', help='Verify the actual game rule ledger at zero cost')
+    parser.add_argument('--feature-config', help='Use an alternate feature schema')
     parser.add_argument('--seeds', type=int, default=10)
     parser.add_argument('--days', type=int, default=120)
     parser.add_argument('--stocks', type=int, default=32)
@@ -169,7 +170,7 @@ def main():
     for seed in range(args.seed, args.seed + (1 if historical is not None else args.seeds)):
         market = historical if historical is not None else generate_market(seed, args.days, args.stocks)
         for strategy in ('buy_hold', 'random', 'rule'):
-            results[strategy].append(evaluate(market, strategy, config, seed))
+            results[strategy].append(evaluate(market, strategy, config, seed, feature_config=args.feature_config))
     summary = {}
     for strategy, reports in results.items():
         aggregated = {}
