@@ -143,7 +143,7 @@ class FeaturePipeline:
     def __init__(self, market, config_path=None):
         with Path(config_path or Path(__file__).with_name('feature_config.json')).open(encoding='utf-8') as f:
             config = json.load(f)
-        if config['schema_version'] not in (1, 2) or config['layout'] != 'values_then_validity_mask_per_symbol' or config['dtype'] != 'float32':
+        if config['schema_version'] not in (1, 2, 3) or config['layout'] != 'values_then_validity_mask_per_symbol' or config['dtype'] != 'float32':
             raise ValueError('Unsupported feature schema')
         definitions = config['features']
         self.names = [item['name'] for item in definitions]
@@ -184,8 +184,10 @@ class FeaturePipeline:
                 if not 0 < feature['scale'] < math.inf:
                     raise ValueError('Volatility scale must be positive and finite')
                 values = market.volatility / feature['scale']
-            elif formula in ('inventory_days', 'capacity_utilization'):
-                value = getattr(market, formula)
+            elif formula in ('inventory_days', 'capacity_utilization', 'company_news_tone',
+                             'sector_news_tone', 'macro_news_tone', 'goods_news_tone',
+                             'goods_price_pressure'):
+                value = getattr(market, formula, None)
                 scale = feature.get('scale', 1.0)
                 if not 0 < scale < math.inf:
                     raise ValueError('Industrial feature scale must be positive and finite')

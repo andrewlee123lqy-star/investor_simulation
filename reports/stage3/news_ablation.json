@@ -1,0 +1,30 @@
+{
+  "test_seeds": [
+    3000,
+    3299
+  ],
+  "runs": 300,
+  "news_aware_summary": {
+    "mean_return": 0.3435667711218143,
+    "median_return": 0.22620439115569546,
+    "mean_max_drawdown": 0.17346800192991477,
+    "p90_max_drawdown": 0.34359512128366404,
+    "mean_sharpe": 0.861486365636204,
+    "mean_calmar": 2.9330459692201227,
+    "mean_trades": 136.53333333333333
+  },
+  "news_blind_summary": {
+    "mean_return": 0.32936515879178224,
+    "median_return": 0.2204696559125343,
+    "mean_max_drawdown": 0.1722825274676368,
+    "p90_max_drawdown": 0.34706186802668165,
+    "mean_sharpe": 0.866262242574351,
+    "mean_calmar": 2.951634698342777,
+    "mean_trades": 99.89666666666666
+  },
+  "paired_mean_return_diff": 0.014201612330031975,
+  "paired_win_rate": 0.4866666666666667,
+  "legacy_model": "artifacts\\legacy_stage3_pre_news\\value_model_export.json",
+  "legacy_feature_config": "feature_config_v2.json",
+  "note": "Same news-enabled blind markets; legacy model sees only 11 pre-news features, new model sees 16 including news."
+}

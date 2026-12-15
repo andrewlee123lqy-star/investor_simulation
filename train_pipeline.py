@@ -45,17 +45,15 @@ def seed_range(spec):
     return range(int(spec[0]), int(spec[1]))
 
 
-def build_dataset(seeds, feature_config, feature_config_path, persona, days, stocks, temperature):
-    """Return (features, teacher_attractiveness, teacher_raw) for one seed pool."""
+def build_features(seeds, feature_config, feature_config_path, days, stocks):
+    """Return the shared feature matrix and zeroed account-channel indices."""
     names = [item['name'] for item in feature_config['features']]
     zero_channels = set()
     # The config is shared by all personas; account channels are identified by name.
     for channel, name in enumerate(names):
         if name in ('cash_weight', 'position_weight'):
             zero_channels.add(channel)
-    weights = {name: float(value) for name, value in persona['teacher']['weights'].items()}
-    intercept = float(persona['teacher']['intercept'])
-    xs, ys, raws = [], [], []
+    xs = []
     for seed in seeds:
         market = generate_market(seed, days=days, stocks=stocks)
         pipeline = FeaturePipeline(market, feature_config_path)
@@ -63,15 +61,19 @@ def build_dataset(seeds, feature_config, feature_config_path, persona, days, sto
         for channel in zero_channels:
             values[:, :, channel] = 0.0
         values = np.where(np.isfinite(values), values, 0.0)
-        raw = np.full(values.shape[:2], intercept, dtype=np.float32)
-        for name, weight in weights.items():
-            raw += weight * values[:, :, names.index(name)]
-        target = sigmoid(temperature * raw)
         xs.append(values.reshape(-1, pipeline.width))
-        ys.append(target.reshape(-1))
-        raws.append(raw.reshape(-1))
-    return (np.concatenate(xs), np.concatenate(ys).astype(np.float32),
-            np.concatenate(raws).astype(np.float32), sorted(zero_channels))
+    return np.concatenate(xs), sorted(zero_channels)
+
+
+def teacher_targets(features, feature_config, persona, temperature):
+    """Compute sigmoid(teacher raw score) for a persona over shared features."""
+    names = [item['name'] for item in feature_config['features']]
+    weights = {name: float(value) for name, value in persona['teacher']['weights'].items()}
+    intercept = float(persona['teacher']['intercept'])
+    raw = np.full(features.shape[0], intercept, dtype=np.float32)
+    for name, weight in weights.items():
+        raw += weight * features[:, names.index(name)]
+    return sigmoid(temperature * raw).astype(np.float32), raw
 
 
 class MLP:
@@ -179,24 +181,28 @@ def main():
     only = set(args.only or [persona['id'] for persona in config['personas']])
     started = time.perf_counter()
     summary = []
+    print('building shared train/validation feature matrices')
+    train_x, zero_channels = build_features(train_seeds, feature_config, feature_path, args.days, args.stocks)
+    val_x, _ = build_features(val_seeds, feature_config, feature_path, args.days, args.stocks)
+    mean = train_x.mean(axis=0).astype(np.float32)
+    std = train_x.std(axis=0).astype(np.float32)
+    std = np.where(std > 1e-6, std, 1.0).astype(np.float32)
+    for channel in zero_channels:
+        mean[channel] = 0.0
+        std[channel] = 1.0
+    train_n = (train_x - mean) / std
+    val_n = (val_x - mean) / std
+    print(f'shared matrices: train={train_x.shape}, validation={val_x.shape}, zero_channels={zero_channels}')
     for persona in config['personas']:
         if persona['id'] not in only:
             continue
-        print(f'[{persona["id"]}] {persona["name"]}: build datasets')
-        tr_x, tr_y, tr_raw, zero_channels = build_dataset(
-            train_seeds, feature_config, feature_path, persona, args.days, args.stocks,
-            float(config['teacher_temperature']))
-        va_x, va_y, va_raw, _ = build_dataset(
-            val_seeds, feature_config, feature_path, persona, args.days, args.stocks,
-            float(config['teacher_temperature']))
-        mean = tr_x.mean(axis=0).astype(np.float32)
-        std = tr_x.std(axis=0).astype(np.float32)
-        std = np.where(std > 1e-6, std, 1.0).astype(np.float32)
-        for channel in zero_channels:
-            mean[channel] = 0.0
-            std[channel] = 1.0
-        tr_n = (tr_x - mean) / std
-        va_n = (va_x - mean) / std
+        print(f'[{persona["id"]}] {persona["name"]}: build teacher targets and train')
+        tr_y, tr_raw = teacher_targets(train_x, feature_config, persona, float(config['teacher_temperature']))
+        va_y, va_raw = teacher_targets(val_x, feature_config, persona, float(config['teacher_temperature']))
+        tr_x = train_x
+        va_x = val_x
+        tr_n = train_n
+        va_n = val_n
         widths = [int(value) for value in config['architecture']]
         if widths[0] != len(names):
             raise ValueError('architecture input width must equal feature count')

@@ -26,7 +26,7 @@ from market_sim import (DailyInputs, advance_day, generate_market, initial_state
 from trading_env import Account, BUY, SELL, TradeConfig, TradingEnv, execute
 
 HERE = Path(__file__).resolve().parent
-FEATURE_V2 = HERE / 'feature_config_v2.json'
+FEATURE_V3 = HERE / 'feature_config_v3.json'
 
 
 def check_boundaries():
@@ -49,10 +49,10 @@ def check_boundaries():
         features, *_ = env.step([0])
     assert abs(features[0, 3] - 0.07) < 1e-7 and features[0, 12] == 1
 
-    # v2 feature contract: 11 values + 11 validity flags.
-    env2 = TradingEnv(generate_market(11, 12, 4), feature_config=FEATURE_V2)
+    # v3 feature contract: 16 values + 16 validity flags (11 old + 5 news).
+    env2 = TradingEnv(generate_market(11, 12, 4), feature_config=FEATURE_V3)
     opening2, _ = env2.reset()
-    assert opening2.shape == (4, 22) and opening2[:, 11:].sum() > 0
+    assert opening2.shape == (4, 32) and opening2[:, 16:].sum() > 0
     assert np.isfinite(opening2).all()
 
     cfg = replace(TradeConfig(), fee_rate=0.005, slippage=0.001)
@@ -95,7 +95,9 @@ def check_market_model():
         seen.add(scenario_for_seed(seed))
         np.testing.assert_array_equal(market.price, generate_market(seed, 120, 32).price)
         for array in (market.price, market.valuation, market.volatility, market.inventory,
-                      market.quarter_profit, market.inventory_baseline):
+                      market.quarter_profit, market.inventory_baseline,
+                      market.company_news_tone, market.sector_news_tone, market.macro_news_tone,
+                      market.goods_news_tone, market.goods_price_pressure):
             assert np.isfinite(array).all(), f'non-finite core array, seed {seed}'
         # reported_profit_change is missing until a second quarterly report exists.
         change = market.reported_profit_change
@@ -110,6 +112,19 @@ def check_market_model():
         # No stock can be sold below the SupplyCapacity floor; replenishment is at most capacity.
         assert (market.inventory >= 0).all()
     assert seen == {'normal', 'high_vol', 'supply_shock', 'capacity_bottleneck', 'trend'}
+
+    # Daily news: 5-10 events, no duplicate def in a day, all four event layers
+    # represented across a longer sample, and narrative tones stay bounded.
+    record = generate_market(1000, 30, 32, record_news=True)
+    assert record.news_events is not None and len(record.news_events) == 30
+    kinds = set()
+    for day_events in record.news_events:
+        assert 5 <= len(day_events) <= 10, f'news count outside 5-10: {len(day_events)}'
+        defs = [event['def'] for event in day_events]
+        assert len(defs) == len(set(defs)), 'duplicate news def within one day'
+        kinds.update(event['kind'] for event in day_events)
+    assert {'company', 'sector', 'macro', 'goods_global'} <= kinds
+    assert np.isfinite(record.company_news_tone).all() and np.isfinite(record.goods_price_pressure).all()
 
     # Direct state checks: initial capacity/opening stock and accounting identities.
     rng = np.random.default_rng(0)
@@ -180,7 +195,7 @@ def stress(seeds, days, stocks):
     count = 0
     for seed in range(seeds):
         mode = 'discrete' if seed % 2 == 0 else 'continuous'
-        env = TradingEnv(action_mode=mode, days=days, stocks=stocks, feature_config=FEATURE_V2)
+        env = TradingEnv(action_mode=mode, days=days, stocks=stocks, feature_config=FEATURE_V3)
         features, _ = env.reset(seed)
         rng = np.random.default_rng(seed + 100000)
         assert np.isfinite(env.market.price).all() and (env.market.price > 0).all()
@@ -201,7 +216,7 @@ def benchmark(days, stocks):
     market = generate_market(7, days, stocks)
     rng = np.random.default_rng(8)
     actions = rng.integers(0, 3, (days, stocks))
-    env = TradingEnv(market, feature_config=FEATURE_V2)
+    env = TradingEnv(market, feature_config=FEATURE_V3)
     env.reset()
     started = perf_counter()
     count = 0

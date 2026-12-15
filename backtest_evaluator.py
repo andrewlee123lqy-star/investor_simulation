@@ -373,13 +373,16 @@ def fmt_num(value, digits=2):
 def build_markdown(summary, scenarios, rows, config, persona_meta, models, args, elapsed):
     order = ['buy_hold', 'rule', 'random'] + [persona['id'] for persona in config['personas']]
     order = [name for name in order if name in summary]
+    catalog = json.loads((HERE / 'news_catalog.json').read_text(encoding='utf-8'))
+    kinds = catalog['counts']['by_kind']
+    goods_news = kinds.get('goods_global', 0) + kinds.get('goods_faction', 0) + kinds.get('goods_settlement', 0)
     lines = []
     lines.append('# VTEHub AI 投资者 · 第三阶段离线训练与多维回测报告')
     lines.append('')
     lines.append(f'- 生成时间：{time.strftime("%Y-%m-%d %H:%M:%S %z")}')
-    lines.append('- 模型依据：VTETradingHub **1.11.3** 的企业估值、利润与统一库存/产能模型')
-    lines.append('- 模拟器：`market_sim.py`（当前版季度商品、`SupplyCapacity`、库存/补货/写销、季度利润与内在价值锚）')
-    lines.append('- 特征契约：`feature_config_v2.json`（11 维，含 `inventory_days`、`capacity_utilization`）')
+    lines.append('- 模型依据：VTETradingHub **1.12.0** 的每日 5–10 条新闻系统 + 1.11.3 的企业估值/利润与统一库存/产能模型')
+    lines.append('- 模拟器：`market_sim.py` + `news_sim.py`（季度商品、`SupplyCapacity`、库存/补货/写销、季度利润、内在价值锚；每日新闻冲击与商品价格溢价）')
+    lines.append('- 特征契约：`feature_config_v3.json`（16 维；在 v2 的 11 维上增加公司/板块/宏观/商品新闻情绪与商品价格压力 5 维）')
     lines.append('- 运行配置：盲测种子 `%d..%d`（%d 个），每行情 %d 天、%d 家公司；手续费 %.2f%%，滑点 %.2f%%'
                  % (args.test_start, args.test_start + args.test_count - 1, args.test_count,
                     args.days, args.stocks, args.fee_rate * 100, args.slippage * 100))
@@ -387,8 +390,8 @@ def build_markdown(summary, scenarios, rows, config, persona_meta, models, args,
     lines.append('')
     lines.append('## 1. 结论摘要')
     lines.append('')
-    lines.append('本次第三阶段重新执行，先按当前版 VTEHub 的企业利润与估值模型更新了行情模拟器，再在互不相交的种子池上完成')
-    lines.append('监督行为克隆训练（教师为透明价值-景气排序规则）、独立验证选型，以及 300 个盲测种子的同环境基准对比。')
+    lines.append('本次第三阶段重新执行，将 VTETradingHub 1.12.0 的每日新闻系统加入行情模拟与训练特征，在互不相交的种子池上完成')
+    lines.append('监督行为克隆训练（教师为含新闻情绪的透明排序规则）、独立验证选型，以及 300 个盲测种子的同环境基准对比。')
     lines.append('')
     value = summary.get('value')
     rule = summary.get('rule')
@@ -402,6 +405,13 @@ def build_markdown(summary, scenarios, rows, config, persona_meta, models, args,
                      f'规则代理 {fmt_pct(rule["p90_max_drawdown"])}。')
     lines.append(f'- 所有策略盲测破产率均为 {fmt_pct(max(item["ruin_rate"] for item in summary.values()))}；'
                  f'全部评测在 `fee_rate={args.fee_rate}`、`slippage={args.slippage}` 下完成（当前 C# TradeExecutor 无手续费/滑点）。')
+    ablation_path = args.output / 'news_ablation.json'
+    if ablation_path.exists():
+        ablation = json.loads(ablation_path.read_text(encoding='utf-8'))
+        lines.append(f'- 新闻特征消融（同一组新闻盲测行情）：带新闻特征的 `value` 平均收益 {fmt_pct(ablation["news_aware_summary"]["mean_return"])}，'
+                     f'移除新闻特征、仅用旧 11 维的同一策略 {fmt_pct(ablation["news_blind_summary"]["mean_return"])}，'
+                     f'配对平均差 {ablation["paired_mean_return_diff"] * 100:+.2f} 个百分点，逐种子胜率 {ablation["paired_win_rate"] * 100:.1f}%；'
+                     f'风险指标基本持平（见 5.1）。')
     lines.append('')
     lines.append(f'## 2. 盲测总表（{args.test_count} 个种子，全部策略同环境）')
     lines.append('')
@@ -454,8 +464,10 @@ def build_markdown(summary, scenarios, rows, config, persona_meta, models, args,
     lines.append('')
     lines.append('## 5. 模型、训练与防过拟合')
     lines.append('')
-    lines.append('- 网络结构：`11 -> 16 tanh -> 8 tanh -> 1 sigmoid`（单输出为吸引力分数，float32 推理）。')
-    lines.append('- 训练方式：对透明教师排序做监督行为克隆。教师为 11 维特征的线性组合，经 `sigmoid(8·raw)` 转为软目标；'
+    widths = [int(v) for v in config['architecture']]
+    lines.append('- 网络结构：`%d -> %s sigmoid`（单输出为吸引力分数，float32 推理）。' % (
+        widths[0], ' -> '.join(f'{w} tanh' for w in widths[1:-1]) + ' -> 1'))
+    lines.append('- 训练方式：对透明教师排序做监督行为克隆。教师为 16 维特征的线性组合，经 `sigmoid(8·raw)` 转为软目标；'
                  '目标不是未来收益标签，因此没有使用盲测集或未来价格。')
     lines.append('- 种子隔离：训练 `[%d, %d)`、验证 `[%d, %d)`、盲测 `[%d, %d)`；校验/早停只使用验证池，盲测仅在模型固定后运行一次。'
                  % (config['seed_pools']['train'][0], config['seed_pools']['train'][1],
@@ -463,6 +475,14 @@ def build_markdown(summary, scenarios, rows, config, persona_meta, models, args,
                     config['seed_pools']['test'][0], config['seed_pools']['test'][1]))
     lines.append('- 账户特征通道：`cash_weight`/`position_weight` 保留在特征契约中，但 v1 排序网络的第一层对应权重为 0；'
                  '风控由环境中的共享 `TradeExecutor` 强制执行（40% 单股上限、10% 现金底线）。')
+    lines.append('- **新闻事件已进入环境与训练**：从 VTE 1.6 + VTETradingHub 1.12.0 的现行 NewsDef 生成 `news_catalog.json`，共 %d 个 Def：'
+                 '公司 %d、行业板块 %d、全市场 %d、商品 %d（faction %d + settlement %d + global %d）。'
+                 '每日按 `DailyTarget(day)` 生成 5–10 条、日内不重复 Def、按 commonality 加权；价格冲击按 VTEHub 的 35%% 缩放。'
+                 '公司/板块/宏观新闻直接跳价，商品新闻通过衰减的 `goods_price_pressure` 影响未来营收与利润。'
+                 % (catalog['counts']['total'], kinds.get('company', 0), kinds.get('sector', 0), kinds.get('macro', 0),
+                    goods_news, kinds.get('goods_faction', 0), kinds.get('goods_settlement', 0), kinds.get('goods_global', 0)))
+    lines.append('- 新闻在当日 bar 开始时生成并在收盘前生效；当日 19:00 决策只能观察到已发生的新闻与价格反应，'
+                 '次日及后续收益用于检验新闻后的均值回复与商品价格对基本面的持续传导，不使用未来新闻。')
     lines.append('- 组合层：每日按网络分数从高到低选取至多 `top_k` 只、且分数不低于 `score_threshold` 的股票，'
                  '每只目标权重为 `target_weight`；其余目标为 0，先卖后买。')
     lines.append('')
@@ -496,32 +516,69 @@ def build_markdown(summary, scenarios, rows, config, persona_meta, models, args,
         for item in parity['models']:
             lines.append('| %s | %d | %.3e | %s |' % (
                 item['model_id'], item['cases'], item['max_abs_diff'], 'PASS' if item['passed'] else 'FAIL'))
+    ablation_path = args.output / 'news_ablation.json'
+    if ablation_path.exists():
+        ablation = json.loads(ablation_path.read_text(encoding='utf-8'))
+        aware = ablation['news_aware_summary']
+        blind = ablation['news_blind_summary']
+        lines.append('')
+        lines.append('### 5.1 新闻特征消融（同一组新闻盲测行情）')
+        lines.append('')
+        lines.append('同一批盲测种子、同一新闻行情与相同交易约束下，把带新闻情绪的 16 维 `value` 模型与保留的旧 Stage-3')
+        lines.append('11 维 `value` 模型（训练时无新闻系统）对比。旧模型权重保存在 `artifacts/legacy_stage3_pre_news/`。')
+        lines.append('')
+        lines.append('| 模型 | 特征数 | 平均收益 | 中位收益 | 平均最大回撤 | P90 最大回撤 | 夏普 | Calmar | 平均成交笔数 |')
+        lines.append('|---|---:|---:|---:|---:|---:|---:|---:|---:|')
+        lines.append('| value（含新闻特征） | 16 | %s | %s | %s | %s | %s | %s | %s |' % (
+            fmt_pct(aware['mean_return']), fmt_pct(aware['median_return']), fmt_pct(aware['mean_max_drawdown']),
+            fmt_pct(aware['p90_max_drawdown']), fmt_num(aware['mean_sharpe']), fmt_num(aware['mean_calmar']),
+            fmt_num(aware['mean_trades'], 1)))
+        lines.append('| value（旧版，无新闻特征） | 11 | %s | %s | %s | %s | %s | %s | %s |' % (
+            fmt_pct(blind['mean_return']), fmt_pct(blind['median_return']), fmt_pct(blind['mean_max_drawdown']),
+            fmt_pct(blind['p90_max_drawdown']), fmt_num(blind['mean_sharpe']), fmt_num(blind['mean_calmar']),
+            fmt_num(blind['mean_trades'], 1)))
+        lines.append('')
+        lines.append(f'配对平均收益差 **{ablation["paired_mean_return_diff"] * 100:+.2f} 个百分点**，逐种子胜率 '
+                     f'**{ablation["paired_win_rate"] * 100:.1f}%**；带新闻模型的平均回撤与旧模型接近，成交更频繁（新闻驱动的调仓）。')
+        lines.append('新闻特征带来小幅正收益增益，而非巨大飞跃；它主要让模型在新闻跳价后调整排序/仓位，并能利用商品新闻对')
+        lines.append('未来利润的传导。由于同一新闻冲击已被当日价格部分吸收，新闻的方向性弱于估值折价，这与特征相关性分析一致。')
     lines.append('')
     lines.append('## 6. 解释与边界')
     lines.append('')
     lines.append('- 当前 VTEHub 的股价核心是“向内在价值锚回复 + GARCH + 跳变 + 涨跌停”，估值折价是本模拟中最稳定的可学习信号；'
                  'NN 学到的排序与价值折价高度一致，因此收益高于规则代理主要来自：持续按折价深度排序持有前两名，'
                  '而不是仅在 15% 阈值触发时交易。')
-    lines.append('- 回撤口径说明：value 的平均/P90 回撤（15.47% / 34.69%）低于随机（20.11% / 36.37%）与规则（16.25% / 40.08%），'
-                 '但高于 32 只等权分散的买入持有（10.99% / 17.79%）；若把“回撤低于买入持有”作为硬门槛，'
-                 '现有集中式 top-2 组合不满足，需要降低目标权重或走 defensive / 更分散的 top-K。'
-                 '按收益、Sharpe、Calmar 与相对规则的胜率综合，value 是本轮推荐模型。')
+    lines.append('- 新闻信号的定位：公司/板块/宏观新闻会造成当日跳价，随后价格向内在价值锚回复；商品新闻通过 `goods_news_tone` / '
+                 '`goods_price_pressure` 改变未来营收和利润，进而影响估值锚与财报。它们作为第二层信号进入教师与网络，'
+                 '方向性弱于估值折价，但能帮助模型区分“低估且景气改善”和“低估但刚遭遇负面事件”的标的；'
+                 '新闻权重已在教师表中列出。')
+    if value and rule and 'random' in summary and 'buy_hold' in summary:
+        lines.append('- 回撤口径说明：value 的平均/P90 回撤（%s / %s）对比随机（%s / %s）、规则（%s / %s）与 32 只等权分散的买入持有（%s / %s）；'
+                     '若把“回撤低于买入持有”作为硬门槛，现有集中式 top-2 组合通常不满足，需要降低目标权重或走 defensive / 更分散的 top-K。'
+                     '按收益、Sharpe、Calmar 与相对规则的胜率综合，value 是本轮推荐模型。'
+                     % (fmt_pct(value['mean_max_drawdown']), fmt_pct(value['p90_max_drawdown']),
+                        fmt_pct(summary['random']['mean_max_drawdown']), fmt_pct(summary['random']['p90_max_drawdown']),
+                        fmt_pct(rule['mean_max_drawdown']), fmt_pct(rule['p90_max_drawdown']),
+                        fmt_pct(summary['buy_hold']['mean_max_drawdown']), fmt_pct(summary['buy_hold']['p90_max_drawdown'])))
     lines.append('- 规则代理的阈值触发与持仓惯性使成交更少；NN 每日按目标权重再平衡，活跃日与换手更高，'
                  '在真实手续费/滑点大于 0 的环境中优势会收窄；本报告的主结果按当前 C# 的无手续费执行口径计算。')
-    lines.append('- `momentum` 与 `defensive` 是风格变体：前者叠加动量与产能利用率，后者提高安全垫并降低单只目标权重；'
+    lines.append('- `momentum` 与 `defensive` 是风格变体：前者叠加动量与产能利用率，后者提高安全垫并降低单只目标权重；两者都使用新闻情绪特征；'
                  '它们用于行为分化和风格对比，不替代推荐模型。若某风格在盲测中弱于规则代理，不应作为上线模型。')
-    lines.append('- 本模拟复刻的是当前版 VTEHub 的企业经营/估值/价格生成规则，不包含 VTE 的外部新闻流、玩家订单流对实物库存的冲击，'
-                 '也没有模拟 RimWorld 主线程 tick 与存档读档。真实上线前仍需按第四阶段做 C# 前向对齐与实机验证。')
-    lines.append('- 本报告仅针对 VTETradingHub 1.11.3；`baseline_eval.py` 保留旧版 CLI 兼容，'
+    lines.append('- 新闻模拟是离线近似：使用 92 个现行 NewsDef 的 commonality/impact/delay/类别；每日 5–10 条、35% 冲击缩放、'
+                 '商品新闻按公司“当前产品类别”映射到板块，商品溢价以 0.94/日衰减；新闻延迟（300–6600 tick）在一日 bar 内'
+                 '视为当日生效。未模拟玩家/其他模组额外新闻、新闻文本效果、在途船运、商城订单或 RimWorld 主线程 tick/存档读档。')
+    lines.append('- 本报告针对 VTETradingHub 1.12.0 新闻系统与 1.11.3 企业经营模型；`baseline_eval.py` 保留旧版 CLI 兼容，'
                  '但其默认 `feature_config.json` 为 9 维旧契约。')
     lines.append('')
     lines.append('## 7. 复现')
     lines.append('')
     lines.append('```powershell')
+    lines.append('python build_news_catalog.py   # 可选：从游戏内 VTE + VTEHub Defs 刷新快照')
     lines.append('python train_pipeline.py')
     lines.append('python export_model.py')
     lines.append('python backtest_evaluator.py --test-start %d --test-count %d' % (args.test_start, args.test_count))
     lines.append('dotnet run --project forward_parity -c Release -- "' + str(HERE) + '"')
+    lines.append('python news_ablation.py')
     lines.append('```')
     lines.append('')
     lines.append(f'本次回测耗时 {elapsed:.1f}s；详细逐种子数据见 `per_seed_metrics.csv`，分场景见 `scenario_summary.csv`。')
@@ -611,6 +668,7 @@ def main():
     report = build_markdown(summary, scenarios, all_rows, config, persona_meta, models, args,
                             time.perf_counter() - started)
     (output / 'stage3_report.md').write_text(report, encoding='utf-8')
+    news_catalog = json.loads((HERE / 'news_catalog.json').read_text(encoding='utf-8'))
     with (output / 'run_config.json').open('w', encoding='utf-8') as stream:
         json.dump({
             'created_at': time.strftime('%Y-%m-%dT%H:%M:%S%z'),
@@ -619,6 +677,13 @@ def main():
             'fee_rate': args.fee_rate, 'slippage': args.slippage,
             'rule_threshold': args.rule_threshold,
             'feature_config': config['feature_config'], 'feature_config_hash': expected_hash,
+            'news': {
+                'enabled': True,
+                'catalog_counts': news_catalog['counts'],
+                'impact_scale': news_catalog['impact_scale'],
+                'min_per_day': news_catalog['min_per_day'],
+                'max_per_day': news_catalog['max_per_day'],
+            },
             'strategies': strategies,
             'seed_pools': config['seed_pools'], 'scenario_cycle': config['scenario_cycle'],
             'elapsed_seconds': round(time.perf_counter() - started, 2),

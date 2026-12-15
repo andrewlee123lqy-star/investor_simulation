@@ -4,23 +4,23 @@
       "persona": "value",
       "model_id": "vte-value-v1",
       "path": "artifacts\\models\\value_model_export.json",
-      "feature_config_hash": "fca832a8b7b90851c0fa2d9b86d9cd53aec293ffdc4680b2aa27ef1ec7d38032"
+      "feature_config_hash": "84cab1842b0e6be11bcd05846e29e432f2a0c874f9ca26c6539f22aa709c34eb"
     },
     {
       "persona": "momentum",
       "model_id": "vte-momentum-v1",
       "path": "artifacts\\models\\momentum_model_export.json",
-      "feature_config_hash": "fca832a8b7b90851c0fa2d9b86d9cd53aec293ffdc4680b2aa27ef1ec7d38032"
+      "feature_config_hash": "84cab1842b0e6be11bcd05846e29e432f2a0c874f9ca26c6539f22aa709c34eb"
     },
     {
       "persona": "defensive",
       "model_id": "vte-defensive-v1",
       "path": "artifacts\\models\\defensive_model_export.json",
-      "feature_config_hash": "fca832a8b7b90851c0fa2d9b86d9cd53aec293ffdc4680b2aa27ef1ec7d38032"
+      "feature_config_hash": "84cab1842b0e6be11bcd05846e29e432f2a0c874f9ca26c6539f22aa709c34eb"
     }
   ],
   "recommended": "value",
-  "feature_config": "feature_config_v2.json",
-  "feature_config_hash": "fca832a8b7b90851c0fa2d9b86d9cd53aec293ffdc4680b2aa27ef1ec7d38032",
+  "feature_config": "feature_config_v3.json",
+  "feature_config_hash": "84cab1842b0e6be11bcd05846e29e432f2a0c874f9ca26c6539f22aa709c34eb",
   "forward_vectors": "artifacts\\forward_vectors.json"
 }

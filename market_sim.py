@@ -23,6 +23,9 @@ from pathlib import Path
 
 import numpy as np
 
+from news_sim import (SECTORS, empty_day_news, initial_company_attributes, load_catalog,
+                      simulate_day_news)
+
 SCENARIOS = ('normal', 'high_vol', 'supply_shock', 'capacity_bottleneck', 'trend')
 
 
@@ -39,6 +42,12 @@ class MarketData:
     reported_profit_change: np.ndarray
     inventory_days: np.ndarray | None = None
     capacity_utilization: np.ndarray | None = None
+    company_news_tone: np.ndarray | None = None
+    sector_news_tone: np.ndarray | None = None
+    macro_news_tone: np.ndarray | None = None
+    goods_news_tone: np.ndarray | None = None
+    goods_price_pressure: np.ndarray | None = None
+    news_events: list | None = None
 
 
 @dataclass
@@ -65,6 +74,14 @@ class MarketState:
     quarter_id: int
     inventory_days: np.ndarray
     capacity_utilization: np.ndarray
+    sector: np.ndarray
+    product_category: np.ndarray
+    goods_factor: np.ndarray
+    company_news_tone: np.ndarray
+    sector_news_tone: np.ndarray
+    macro_news_tone: np.ndarray
+    goods_news_tone: np.ndarray
+    goods_price_pressure: np.ndarray
 
 
 @dataclass(frozen=True)
@@ -95,12 +112,14 @@ class ModelConfig:
     volatility_scale: float = 1.0
     reversion: float = 0.02
     price_limit: float = 0.10
+    goods_news_decay: float = 0.94
 
     def __post_init__(self):
         for value, lower, upper in ((self.operating_pressure, 0, 2),
                                     (self.volatility_scale, 0.25, 3),
                                     (self.reversion, 0, 0.2),
-                                    (self.price_limit, 0.01, 0.5)):
+                                    (self.price_limit, 0.01, 0.5),
+                                    (self.goods_news_decay, 0.0, 1.0)):
             if not lower <= value <= upper:
                 raise ValueError('Model setting outside VTE Hub range')
 
@@ -119,6 +138,7 @@ def initial_state(rng, stocks, start_day=0):
     price = rng.integers(5, 1001, stocks).astype(float)
     expected_profit = np.maximum(1.0, supply_capacity * reference_price * 0.21)
     share_count = np.clip(expected_profit * 30.0 / price, 10, 100000)
+    sector, product_category = initial_company_attributes(rng, stocks)
     return MarketState(
         reference_price=reference_price,
         supply_capacity=supply_capacity,
@@ -142,6 +162,14 @@ def initial_state(rng, stocks, start_day=0):
         quarter_id=int(start_day) // 15,
         inventory_days=np.full(stocks, np.nan),
         capacity_utilization=np.zeros(stocks),
+        sector=sector,
+        product_category=product_category,
+        goods_factor=np.ones(stocks),
+        company_news_tone=np.zeros(stocks),
+        sector_news_tone=np.zeros(stocks),
+        macro_news_tone=np.zeros(stocks),
+        goods_news_tone=np.zeros(stocks),
+        goods_price_pressure=np.zeros(stocks),
     )
 
 
@@ -160,7 +188,7 @@ def sample_inputs(rng, stocks, pressure=1.0, day=None, scenario='normal'):
                        new_reference_price, normal, jump, 0.0)
 
 
-def advance_day(s, day, draws, config=ModelConfig()):
+def advance_day(s, day, draws, config=ModelConfig(), news=None):
     """Settle one day of the IndustrialPlant + StockDynamics.Step model."""
     quarter = day // 15
     if quarter != s.quarter_id:
@@ -193,6 +221,19 @@ def advance_day(s, day, draws, config=ModelConfig()):
         s.sales_today[:] = 0.0
         s.used_today[:] = 0.0
         s.supply_start_day = np.where(rotate, int(day), s.supply_start_day)
+        # A new quarterly product starts without the previous product's news premium.
+        s.goods_factor = np.where(rotate, 1.0, s.goods_factor)
+
+    if news is None:
+        news = empty_day_news(len(s.price))
+    # Goods-news price modifiers (VTE priceModifiers) fade slowly toward base.
+    s.goods_factor = 1.0 + (s.goods_factor - 1.0) * config.goods_news_decay
+    s.goods_factor *= news.goods_multiplier
+    s.goods_price_pressure = s.goods_factor - 1.0
+    s.company_news_tone = np.asarray(news.company_tone, dtype=float).copy()
+    s.sector_news_tone = np.asarray(news.sector_tone, dtype=float).copy()
+    s.macro_news_tone = np.asarray(news.macro_tone, dtype=float).copy()
+    s.goods_news_tone = np.asarray(news.goods_tone, dtype=float).copy()
 
     # IndustrialPlant.StartDay(recordPreviousDay): append yesterday's sales.
     record_previous = s.supply_start_day < day
@@ -231,7 +272,7 @@ def advance_day(s, day, draws, config=ModelConfig()):
     s.inventory_cost -= cogs
     s.sales_today = sold
 
-    sale_price = ref * np.asarray(draws.sale_factor, dtype=float)
+    sale_price = ref * np.asarray(draws.sale_factor, dtype=float) * s.goods_factor
     revenue = sold * sale_price
     fixed_cost = cap * ref * 0.14 * pressure
     expense = cogs + fixed_cost
@@ -255,7 +296,10 @@ def advance_day(s, day, draws, config=ModelConfig()):
 
     # Price layer: VTE pre-shock, mean reversion, GARCH noise, jump and limit.
     previous = s.price
-    price = np.maximum(1.0, previous * (1.0 + np.asarray(draws.price_shock, dtype=float)))
+    # Company/sector/macro news multiply currentValue before the daily model step
+    # (same as NewsWorker_CompanyAction and the game's currentValue updates).
+    price = np.maximum(1.0, previous * np.asarray(news.stock_multiplier, dtype=float)
+                       * (1.0 + np.asarray(draws.price_shock, dtype=float)))
     sigma = np.sqrt(np.maximum(1e-6, s.variance)) * config.volatility_scale
     change = np.clip(config.reversion * np.log(s.anchor / price)
                      + sigma * np.asarray(draws.normal, dtype=float)
@@ -271,7 +315,8 @@ def advance_day(s, day, draws, config=ModelConfig()):
 
 
 def generate_market(seed, days=120, stocks=32, config=ModelConfig(), external=None,
-                    start_day=0, scenario=None):
+                    start_day=0, scenario=None, news_enabled=True, news_catalog=None,
+                    record_news=False):
     """Generate a daily market for one seed.
 
     scenario=None maps seed%5 to normal/high_vol/supply_shock/
@@ -286,12 +331,17 @@ def generate_market(seed, days=120, stocks=32, config=ModelConfig(), external=No
         raise ValueError(f'Unknown scenario {scenario}')
     rng = np.random.default_rng(seed)
     s = initial_state(rng, stocks, start_day)
+    catalog = load_catalog(news_catalog) if news_enabled and news_catalog is None else news_catalog
+    if news_enabled and catalog is None:
+        catalog = load_catalog()
+    news_rng = np.random.default_rng((int(seed) * 1000003 + 7919) & 0xFFFFFFFF)
     effective = config
     if scenario == 'high_vol':
         effective = replace(config, volatility_scale=min(3.0, config.volatility_scale * 1.7),
                             operating_pressure=min(2.0, config.operating_pressure * 1.15))
     calendar = np.arange(start_day, start_day + days)
-    arrays = [np.empty((days, stocks)) for _ in range(9)]
+    arrays = [np.empty((days, stocks)) for _ in range(14)]
+    news_days = [] if record_news else None
     trend_sign = 1.0 if seed % 2 == 0 else -1.0
     for i, day in enumerate(calendar):
         inputs = sample_inputs(rng, stocks, effective.operating_pressure, day=int(day), scenario=scenario)
@@ -312,13 +362,22 @@ def generate_market(seed, days=120, stocks=32, config=ModelConfig(), external=No
             override = external(int(day)) or {}
             if override:
                 inputs = replace(inputs, **override)
-        advance_day(s, day, inputs, effective)
+        if news_enabled:
+            news = simulate_day_news(news_rng, int(day), catalog, s.sector, s.product_category)
+        else:
+            news = empty_day_news(len(s.price))
+        advance_day(s, day, inputs, effective, news=news)
+        if record_news:
+            news_days.append(news.events)
         values = (s.price, s.anchor, np.sqrt(s.variance), s.available, s.quarter_profit,
                   s.supply_capacity * 5.0, s.reported_profit_change,
-                  s.inventory_days, s.capacity_utilization)
+                  s.inventory_days, s.capacity_utilization,
+                  s.company_news_tone, s.sector_news_tone, s.macro_news_tone,
+                  s.goods_news_tone, s.goods_price_pressure)
         for array, value in zip(arrays, values):
             array[i] = value
-    return MarketData(calendar, tuple(f'Company_{i}' for i in range(stocks)), *arrays)
+    return MarketData(calendar, tuple(f'Company_{i}' for i in range(stocks)), *arrays,
+                      news_events=news_days)
 
 
 def load_history(path):
