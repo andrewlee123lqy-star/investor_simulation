@@ -10,7 +10,9 @@ internal static class Program
         string root = args.Length > 0
             ? Path.GetFullPath(args[0])
             : Path.GetFullPath(Path.Combine(AppContext.BaseDirectory, "../../../../"));
-        string artifacts = Path.Combine(root, "artifacts");
+        string artifacts = args.Length > 1
+            ? Path.GetFullPath(args[1])
+            : Path.Combine(root, "artifacts");
         string manifestPath = Path.Combine(artifacts, "models", "manifest.json");
         using JsonDocument manifest = JsonDocument.Parse(File.ReadAllText(manifestPath));
         string vectorsPath = Path.Combine(root, manifest.RootElement.GetProperty("forward_vectors").GetString()!);

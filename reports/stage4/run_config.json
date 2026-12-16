@@ -1,0 +1,31 @@
+{
+  "created_at": "2026-12-16T14:44:19+0800",
+  "stage": 4,
+  "model_count": 30,
+  "style_count": 5,
+  "test_seeds": [
+    3000,
+    3299
+  ],
+  "days": 120,
+  "stocks": 32,
+  "feature_config": "feature_config_v3.json",
+  "recommended": "value-03",
+  "seed_pools": {
+    "train": [
+      1000,
+      1200
+    ],
+    "validation": [
+      2000,
+      2050
+    ],
+    "test": [
+      3000,
+      3300
+    ]
+  },
+  "elapsed_seconds": 151.88,
+  "mean_step_ms": 10.896,
+  "note": "Blind test used once after models were frozen; teacher/variant selection used validation seeds only."
+}

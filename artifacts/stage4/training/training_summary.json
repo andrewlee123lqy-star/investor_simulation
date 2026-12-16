@@ -1,0 +1,379 @@
+{
+  "seed_pools": {
+    "train": [
+      1000,
+      1200
+    ],
+    "validation": [
+      2000,
+      2050
+    ],
+    "test": [
+      3000,
+      3300
+    ]
+  },
+  "personas": [
+    {
+      "persona_id": "value-01",
+      "persona_name": "价值01·核心价值",
+      "metrics": {
+        "train_rows": 768000,
+        "validation_rows": 192000,
+        "teacher_val_mse_baseline": 0.08115611970424652,
+        "best_epoch": 21,
+        "best_val_mse": 1.1969281104029506e-06,
+        "val_r2": 0.9999852776527405
+      }
+    },
+    {
+      "persona_id": "value-02",
+      "persona_name": "价值02·深度折价",
+      "metrics": {
+        "train_rows": 768000,
+        "validation_rows": 192000,
+        "teacher_val_mse_baseline": 0.08691824227571487,
+        "best_epoch": 24,
+        "best_val_mse": 1.0765736533357995e-06,
+        "val_r2": 0.9999876022338867
+      }
+    },
+    {
+      "persona_id": "value-03",
+      "persona_name": "价值03·质量价值",
+      "metrics": {
+        "train_rows": 768000,
+        "validation_rows": 192000,
+        "teacher_val_mse_baseline": 0.09185347706079483,
+        "best_epoch": 21,
+        "best_val_mse": 1.2760515346599277e-06,
+        "val_r2": 0.9999861121177673
+      }
+    },
+    {
+      "persona_id": "value-04",
+      "persona_name": "价值04·新闻价值",
+      "metrics": {
+        "train_rows": 768000,
+        "validation_rows": 192000,
+        "teacher_val_mse_baseline": 0.07390201091766357,
+        "best_epoch": 24,
+        "best_val_mse": 1.185306587103696e-06,
+        "val_r2": 0.9999839663505554
+      }
+    },
+    {
+      "persona_id": "value-05",
+      "persona_name": "价值05·低换手价值",
+      "metrics": {
+        "train_rows": 768000,
+        "validation_rows": 192000,
+        "teacher_val_mse_baseline": 0.08344967663288116,
+        "best_epoch": 23,
+        "best_val_mse": 1.1334158216413925e-06,
+        "val_r2": 0.9999864101409912
+      }
+    },
+    {
+      "persona_id": "value-06",
+      "persona_name": "价值06·商品周期价值",
+      "metrics": {
+        "train_rows": 768000,
+        "validation_rows": 192000,
+        "teacher_val_mse_baseline": 0.0834871158003807,
+        "best_epoch": 20,
+        "best_val_mse": 1.2535356290754862e-06,
+        "val_r2": 0.9999849796295166
+      }
+    },
+    {
+      "persona_id": "momentum-01",
+      "persona_name": "动量01·景气动量",
+      "metrics": {
+        "train_rows": 768000,
+        "validation_rows": 192000,
+        "teacher_val_mse_baseline": 0.07998891174793243,
+        "best_epoch": 21,
+        "best_val_mse": 1.1465349416539539e-06,
+        "val_r2": 0.9999856948852539
+      }
+    },
+    {
+      "persona_id": "momentum-02",
+      "persona_name": "动量02·短线动量",
+      "metrics": {
+        "train_rows": 768000,
+        "validation_rows": 192000,
+        "teacher_val_mse_baseline": 0.06679969280958176,
+        "best_epoch": 25,
+        "best_val_mse": 1.2493914027800201e-06,
+        "val_r2": 0.9999812841415405
+      }
+    },
+    {
+      "persona_id": "momentum-03",
+      "persona_name": "动量03·中长趋势",
+      "metrics": {
+        "train_rows": 768000,
+        "validation_rows": 192000,
+        "teacher_val_mse_baseline": 0.0771646574139595,
+        "best_epoch": 17,
+        "best_val_mse": 1.3076638651909889e-06,
+        "val_r2": 0.9999830722808838
+      }
+    },
+    {
+      "persona_id": "momentum-04",
+      "persona_name": "动量04·突破动能",
+      "metrics": {
+        "train_rows": 768000,
+        "validation_rows": 192000,
+        "teacher_val_mse_baseline": 0.07587873190641403,
+        "best_epoch": 20,
+        "best_val_mse": 1.4586491943191504e-06,
+        "val_r2": 0.9999807476997375
+      }
+    },
+    {
+      "persona_id": "momentum-05",
+      "persona_name": "动量05·波动动量",
+      "metrics": {
+        "train_rows": 768000,
+        "validation_rows": 192000,
+        "teacher_val_mse_baseline": 0.07309424132108688,
+        "best_epoch": 20,
+        "best_val_mse": 1.270473376280279e-06,
+        "val_r2": 0.9999825954437256
+      }
+    },
+    {
+      "persona_id": "momentum-06",
+      "persona_name": "动量06·新闻动量",
+      "metrics": {
+        "train_rows": 768000,
+        "validation_rows": 192000,
+        "teacher_val_mse_baseline": 0.06228942796587944,
+        "best_epoch": 22,
+        "best_val_mse": 1.3424420330920839e-06,
+        "val_r2": 0.9999784231185913
+      }
+    },
+    {
+      "persona_id": "defensive-01",
+      "persona_name": "保守01·保守价值",
+      "metrics": {
+        "train_rows": 768000,
+        "validation_rows": 192000,
+        "teacher_val_mse_baseline": 0.04883037135004997,
+        "best_epoch": 18,
+        "best_val_mse": 2.2255280782701448e-06,
+        "val_r2": 0.9999544024467468
+      }
+    },
+    {
+      "persona_id": "defensive-02",
+      "persona_name": "保守02·高现金",
+      "metrics": {
+        "train_rows": 768000,
+        "validation_rows": 192000,
+        "teacher_val_mse_baseline": 0.04280535504221916,
+        "best_epoch": 24,
+        "best_val_mse": 1.9740734842343954e-06,
+        "val_r2": 0.9999538660049438
+      }
+    },
+    {
+      "persona_id": "defensive-03",
+      "persona_name": "保守03·低波动",
+      "metrics": {
+        "train_rows": 768000,
+        "validation_rows": 192000,
+        "teacher_val_mse_baseline": 0.036549169570207596,
+        "best_epoch": 18,
+        "best_val_mse": 2.023568640652229e-06,
+        "val_r2": 0.9999446272850037
+      }
+    },
+    {
+      "persona_id": "defensive-04",
+      "persona_name": "保守04·新闻避险",
+      "metrics": {
+        "train_rows": 768000,
+        "validation_rows": 192000,
+        "teacher_val_mse_baseline": 0.04851860553026199,
+        "best_epoch": 24,
+        "best_val_mse": 2.070555410682573e-06,
+        "val_r2": 0.9999573230743408
+      }
+    },
+    {
+      "persona_id": "defensive-05",
+      "persona_name": "保守05·深价值保守",
+      "metrics": {
+        "train_rows": 768000,
+        "validation_rows": 192000,
+        "teacher_val_mse_baseline": 0.062153641134500504,
+        "best_epoch": 24,
+        "best_val_mse": 1.7934009974851506e-06,
+        "val_r2": 0.9999711513519287
+      }
+    },
+    {
+      "persona_id": "defensive-06",
+      "persona_name": "保守06·极端留现",
+      "metrics": {
+        "train_rows": 768000,
+        "validation_rows": 192000,
+        "teacher_val_mse_baseline": 0.0276328232139349,
+        "best_epoch": 26,
+        "best_val_mse": 2.305376710864948e-06,
+        "val_r2": 0.9999165534973145
+      }
+    },
+    {
+      "persona_id": "active-01",
+      "persona_name": "活跃01·短线反转",
+      "metrics": {
+        "train_rows": 768000,
+        "validation_rows": 192000,
+        "teacher_val_mse_baseline": 0.053561996668577194,
+        "best_epoch": 21,
+        "best_val_mse": 1.392505851072201e-06,
+        "val_r2": 0.9999740123748779
+      }
+    },
+    {
+      "persona_id": "active-02",
+      "persona_name": "活跃02·短线动量",
+      "metrics": {
+        "train_rows": 768000,
+        "validation_rows": 192000,
+        "teacher_val_mse_baseline": 0.05604732409119606,
+        "best_epoch": 19,
+        "best_val_mse": 1.3702541536986246e-06,
+        "val_r2": 0.9999755620956421
+      }
+    },
+    {
+      "persona_id": "active-03",
+      "persona_name": "活跃03·新闻快反",
+      "metrics": {
+        "train_rows": 768000,
+        "validation_rows": 192000,
+        "teacher_val_mse_baseline": 0.04853095859289169,
+        "best_epoch": 18,
+        "best_val_mse": 1.6710177987988573e-06,
+        "val_r2": 0.9999655485153198
+      }
+    },
+    {
+      "persona_id": "active-04",
+      "persona_name": "活跃04·板块轮动",
+      "metrics": {
+        "train_rows": 768000,
+        "validation_rows": 192000,
+        "teacher_val_mse_baseline": 0.06758613884449005,
+        "best_epoch": 20,
+        "best_val_mse": 1.5364008731921786e-06,
+        "val_r2": 0.9999772906303406
+      }
+    },
+    {
+      "persona_id": "active-05",
+      "persona_name": "活跃05·商品波段",
+      "metrics": {
+        "train_rows": 768000,
+        "validation_rows": 192000,
+        "teacher_val_mse_baseline": 0.07040295749902725,
+        "best_epoch": 21,
+        "best_val_mse": 1.4829055317022721e-06,
+        "val_r2": 0.9999789595603943
+      }
+    },
+    {
+      "persona_id": "active-06",
+      "persona_name": "活跃06·宏观择时",
+      "metrics": {
+        "train_rows": 768000,
+        "validation_rows": 192000,
+        "teacher_val_mse_baseline": 0.05209207162261009,
+        "best_epoch": 17,
+        "best_val_mse": 1.5675003623982775e-06,
+        "val_r2": 0.9999698996543884
+      }
+    },
+    {
+      "persona_id": "event-01",
+      "persona_name": "事件01·事件驱动",
+      "metrics": {
+        "train_rows": 768000,
+        "validation_rows": 192000,
+        "teacher_val_mse_baseline": 0.056487131863832474,
+        "best_epoch": 22,
+        "best_val_mse": 1.54844667576981e-06,
+        "val_r2": 0.9999725818634033
+      }
+    },
+    {
+      "persona_id": "event-02",
+      "persona_name": "事件02·商品景气",
+      "metrics": {
+        "train_rows": 768000,
+        "validation_rows": 192000,
+        "teacher_val_mse_baseline": 0.0793256163597107,
+        "best_epoch": 21,
+        "best_val_mse": 1.4071808891458204e-06,
+        "val_r2": 0.9999822378158569
+      }
+    },
+    {
+      "persona_id": "event-03",
+      "persona_name": "事件03·公司事件",
+      "metrics": {
+        "train_rows": 768000,
+        "validation_rows": 192000,
+        "teacher_val_mse_baseline": 0.057330626994371414,
+        "best_epoch": 22,
+        "best_val_mse": 1.3767577229373273e-06,
+        "val_r2": 0.9999759793281555
+      }
+    },
+    {
+      "persona_id": "event-04",
+      "persona_name": "事件04·板块轮动",
+      "metrics": {
+        "train_rows": 768000,
+        "validation_rows": 192000,
+        "teacher_val_mse_baseline": 0.06717302650213242,
+        "best_epoch": 18,
+        "best_val_mse": 1.6162150586751522e-06,
+        "val_r2": 0.9999759197235107
+      }
+    },
+    {
+      "persona_id": "event-05",
+      "persona_name": "事件05·宏观风险",
+      "metrics": {
+        "train_rows": 768000,
+        "validation_rows": 192000,
+        "teacher_val_mse_baseline": 0.06640337407588959,
+        "best_epoch": 21,
+        "best_val_mse": 1.3437897905532736e-06,
+        "val_r2": 0.9999797344207764
+      }
+    },
+    {
+      "persona_id": "event-06",
+      "persona_name": "事件06·逆向新闻",
+      "metrics": {
+        "train_rows": 768000,
+        "validation_rows": 192000,
+        "teacher_val_mse_baseline": 0.07012630999088287,
+        "best_epoch": 23,
+        "best_val_mse": 1.1923377769562649e-06,
+        "val_r2": 0.999983012676239
+      }
+    }
+  ],
+  "elapsed_seconds": 244.26
+}

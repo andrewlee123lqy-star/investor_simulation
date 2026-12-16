@@ -1,0 +1,616 @@
+{
+  "models": [
+    {
+      "persona": "value-01",
+      "model_id": "vte-value-01-v1",
+      "display_name": "价值01·核心价值",
+      "variant": "核心价值",
+      "style_id": "value",
+      "style_label": "稳健价值派",
+      "style_label_en": "Value",
+      "description": "估值锚与盈利/景气，分批吸纳，换手中低。",
+      "portfolio": {
+        "top_k": 2,
+        "target_weight": 0.4,
+        "score_threshold": 0.5,
+        "deadzone": 0.05
+      },
+      "file": "value-01_model_export.json",
+      "path": "artifacts\\stage4\\models\\value-01_model_export.json",
+      "feature_config_hash": "84cab1842b0e6be11bcd05846e29e432f2a0c874f9ca26c6539f22aa709c34eb"
+    },
+    {
+      "persona": "value-02",
+      "model_id": "vte-value-02-v1",
+      "display_name": "价值02·深度折价",
+      "variant": "深度折价",
+      "style_id": "value",
+      "style_label": "稳健价值派",
+      "style_label_en": "Value",
+      "description": "估值锚与盈利/景气，分批吸纳，换手中低。",
+      "portfolio": {
+        "top_k": 2,
+        "target_weight": 0.38,
+        "score_threshold": 0.5,
+        "deadzone": 0.05
+      },
+      "file": "value-02_model_export.json",
+      "path": "artifacts\\stage4\\models\\value-02_model_export.json",
+      "feature_config_hash": "84cab1842b0e6be11bcd05846e29e432f2a0c874f9ca26c6539f22aa709c34eb"
+    },
+    {
+      "persona": "value-03",
+      "model_id": "vte-value-03-v1",
+      "display_name": "价值03·质量价值",
+      "variant": "质量价值",
+      "style_id": "value",
+      "style_label": "稳健价值派",
+      "style_label_en": "Value",
+      "description": "估值锚与盈利/景气，分批吸纳，换手中低。",
+      "portfolio": {
+        "top_k": 2,
+        "target_weight": 0.4,
+        "score_threshold": 0.5,
+        "deadzone": 0.05
+      },
+      "file": "value-03_model_export.json",
+      "path": "artifacts\\stage4\\models\\value-03_model_export.json",
+      "feature_config_hash": "84cab1842b0e6be11bcd05846e29e432f2a0c874f9ca26c6539f22aa709c34eb"
+    },
+    {
+      "persona": "value-04",
+      "model_id": "vte-value-04-v1",
+      "display_name": "价值04·新闻价值",
+      "variant": "新闻价值",
+      "style_id": "value",
+      "style_label": "稳健价值派",
+      "style_label_en": "Value",
+      "description": "估值锚与盈利/景气，分批吸纳，换手中低。",
+      "portfolio": {
+        "top_k": 2,
+        "target_weight": 0.4,
+        "score_threshold": 0.5,
+        "deadzone": 0.05
+      },
+      "file": "value-04_model_export.json",
+      "path": "artifacts\\stage4\\models\\value-04_model_export.json",
+      "feature_config_hash": "84cab1842b0e6be11bcd05846e29e432f2a0c874f9ca26c6539f22aa709c34eb"
+    },
+    {
+      "persona": "value-05",
+      "model_id": "vte-value-05-v1",
+      "display_name": "价值05·低换手价值",
+      "variant": "低换手价值",
+      "style_id": "value",
+      "style_label": "稳健价值派",
+      "style_label_en": "Value",
+      "description": "更严格的入选分数与更宽死区，减少无效调仓。",
+      "portfolio": {
+        "top_k": 2,
+        "target_weight": 0.4,
+        "score_threshold": 0.58,
+        "deadzone": 0.08
+      },
+      "file": "value-05_model_export.json",
+      "path": "artifacts\\stage4\\models\\value-05_model_export.json",
+      "feature_config_hash": "84cab1842b0e6be11bcd05846e29e432f2a0c874f9ca26c6539f22aa709c34eb"
+    },
+    {
+      "persona": "value-06",
+      "model_id": "vte-value-06-v1",
+      "display_name": "价值06·商品周期价值",
+      "variant": "商品周期价值",
+      "style_id": "value",
+      "style_label": "稳健价值派",
+      "style_label_en": "Value",
+      "description": "估值锚与盈利/景气，分批吸纳，换手中低。",
+      "portfolio": {
+        "top_k": 2,
+        "target_weight": 0.4,
+        "score_threshold": 0.5,
+        "deadzone": 0.05
+      },
+      "file": "value-06_model_export.json",
+      "path": "artifacts\\stage4\\models\\value-06_model_export.json",
+      "feature_config_hash": "84cab1842b0e6be11bcd05846e29e432f2a0c874f9ca26c6539f22aa709c34eb"
+    },
+    {
+      "persona": "momentum-01",
+      "model_id": "vte-momentum-01-v1",
+      "display_name": "动量01·景气动量",
+      "variant": "景气动量",
+      "style_id": "momentum",
+      "style_label": "趋势动量派",
+      "style_label_en": "Momentum",
+      "description": "近期涨跌与波动、产能和新闻景气，顺势进攻。",
+      "portfolio": {
+        "top_k": 2,
+        "target_weight": 0.4,
+        "score_threshold": 0.5,
+        "deadzone": 0.05
+      },
+      "file": "momentum-01_model_export.json",
+      "path": "artifacts\\stage4\\models\\momentum-01_model_export.json",
+      "feature_config_hash": "84cab1842b0e6be11bcd05846e29e432f2a0c874f9ca26c6539f22aa709c34eb"
+    },
+    {
+      "persona": "momentum-02",
+      "model_id": "vte-momentum-02-v1",
+      "display_name": "动量02·短线动量",
+      "variant": "短线动量",
+      "style_id": "momentum",
+      "style_label": "趋势动量派",
+      "style_label_en": "Momentum",
+      "description": "近期涨跌与波动、产能和新闻景气，顺势进攻。",
+      "portfolio": {
+        "top_k": 3,
+        "target_weight": 0.28,
+        "score_threshold": 0.48,
+        "deadzone": 0.05
+      },
+      "file": "momentum-02_model_export.json",
+      "path": "artifacts\\stage4\\models\\momentum-02_model_export.json",
+      "feature_config_hash": "84cab1842b0e6be11bcd05846e29e432f2a0c874f9ca26c6539f22aa709c34eb"
+    },
+    {
+      "persona": "momentum-03",
+      "model_id": "vte-momentum-03-v1",
+      "display_name": "动量03·中长趋势",
+      "variant": "中长趋势",
+      "style_id": "momentum",
+      "style_label": "趋势动量派",
+      "style_label_en": "Momentum",
+      "description": "近期涨跌与波动、产能和新闻景气，顺势进攻。",
+      "portfolio": {
+        "top_k": 2,
+        "target_weight": 0.4,
+        "score_threshold": 0.5,
+        "deadzone": 0.05
+      },
+      "file": "momentum-03_model_export.json",
+      "path": "artifacts\\stage4\\models\\momentum-03_model_export.json",
+      "feature_config_hash": "84cab1842b0e6be11bcd05846e29e432f2a0c874f9ca26c6539f22aa709c34eb"
+    },
+    {
+      "persona": "momentum-04",
+      "model_id": "vte-momentum-04-v1",
+      "display_name": "动量04·突破动能",
+      "variant": "突破动能",
+      "style_id": "momentum",
+      "style_label": "趋势动量派",
+      "style_label_en": "Momentum",
+      "description": "近期涨跌与波动、产能和新闻景气，顺势进攻。",
+      "portfolio": {
+        "top_k": 3,
+        "target_weight": 0.28,
+        "score_threshold": 0.48,
+        "deadzone": 0.05
+      },
+      "file": "momentum-04_model_export.json",
+      "path": "artifacts\\stage4\\models\\momentum-04_model_export.json",
+      "feature_config_hash": "84cab1842b0e6be11bcd05846e29e432f2a0c874f9ca26c6539f22aa709c34eb"
+    },
+    {
+      "persona": "momentum-05",
+      "model_id": "vte-momentum-05-v1",
+      "display_name": "动量05·波动动量",
+      "variant": "波动动量",
+      "style_id": "momentum",
+      "style_label": "趋势动量派",
+      "style_label_en": "Momentum",
+      "description": "近期涨跌与波动、产能和新闻景气，顺势进攻。",
+      "portfolio": {
+        "top_k": 3,
+        "target_weight": 0.28,
+        "score_threshold": 0.48,
+        "deadzone": 0.05
+      },
+      "file": "momentum-05_model_export.json",
+      "path": "artifacts\\stage4\\models\\momentum-05_model_export.json",
+      "feature_config_hash": "84cab1842b0e6be11bcd05846e29e432f2a0c874f9ca26c6539f22aa709c34eb"
+    },
+    {
+      "persona": "momentum-06",
+      "model_id": "vte-momentum-06-v1",
+      "display_name": "动量06·新闻动量",
+      "variant": "新闻动量",
+      "style_id": "momentum",
+      "style_label": "趋势动量派",
+      "style_label_en": "Momentum",
+      "description": "近期涨跌与波动、产能和新闻景气，顺势进攻。",
+      "portfolio": {
+        "top_k": 3,
+        "target_weight": 0.28,
+        "score_threshold": 0.48,
+        "deadzone": 0.05
+      },
+      "file": "momentum-06_model_export.json",
+      "path": "artifacts\\stage4\\models\\momentum-06_model_export.json",
+      "feature_config_hash": "84cab1842b0e6be11bcd05846e29e432f2a0c874f9ca26c6539f22aa709c34eb"
+    },
+    {
+      "persona": "defensive-01",
+      "model_id": "vte-defensive-01-v1",
+      "display_name": "保守01·保守价值",
+      "variant": "保守价值",
+      "style_id": "defensive",
+      "style_label": "保守留现派",
+      "style_label_en": "Defensive",
+      "description": "高现金垫、低波动、规避负面公司事件。",
+      "portfolio": {
+        "top_k": 2,
+        "target_weight": 0.35,
+        "score_threshold": 0.5,
+        "deadzone": 0.05
+      },
+      "file": "defensive-01_model_export.json",
+      "path": "artifacts\\stage4\\models\\defensive-01_model_export.json",
+      "feature_config_hash": "84cab1842b0e6be11bcd05846e29e432f2a0c874f9ca26c6539f22aa709c34eb"
+    },
+    {
+      "persona": "defensive-02",
+      "model_id": "vte-defensive-02-v1",
+      "display_name": "保守02·高现金",
+      "variant": "高现金",
+      "style_id": "defensive",
+      "style_label": "保守留现派",
+      "style_label_en": "Defensive",
+      "description": "高现金垫、低波动、规避负面公司事件。",
+      "portfolio": {
+        "top_k": 2,
+        "target_weight": 0.3,
+        "score_threshold": 0.5,
+        "deadzone": 0.05
+      },
+      "file": "defensive-02_model_export.json",
+      "path": "artifacts\\stage4\\models\\defensive-02_model_export.json",
+      "feature_config_hash": "84cab1842b0e6be11bcd05846e29e432f2a0c874f9ca26c6539f22aa709c34eb"
+    },
+    {
+      "persona": "defensive-03",
+      "model_id": "vte-defensive-03-v1",
+      "display_name": "保守03·低波动",
+      "variant": "低波动",
+      "style_id": "defensive",
+      "style_label": "保守留现派",
+      "style_label_en": "Defensive",
+      "description": "高现金垫、低波动、规避负面公司事件。",
+      "portfolio": {
+        "top_k": 2,
+        "target_weight": 0.32,
+        "score_threshold": 0.5,
+        "deadzone": 0.05
+      },
+      "file": "defensive-03_model_export.json",
+      "path": "artifacts\\stage4\\models\\defensive-03_model_export.json",
+      "feature_config_hash": "84cab1842b0e6be11bcd05846e29e432f2a0c874f9ca26c6539f22aa709c34eb"
+    },
+    {
+      "persona": "defensive-04",
+      "model_id": "vte-defensive-04-v1",
+      "display_name": "保守04·新闻避险",
+      "variant": "新闻避险",
+      "style_id": "defensive",
+      "style_label": "保守留现派",
+      "style_label_en": "Defensive",
+      "description": "负面公司/板块新闻直接降低评分，高宏观风险时进一步留现。",
+      "portfolio": {
+        "top_k": 2,
+        "target_weight": 0.32,
+        "score_threshold": 0.5,
+        "deadzone": 0.05
+      },
+      "file": "defensive-04_model_export.json",
+      "path": "artifacts\\stage4\\models\\defensive-04_model_export.json",
+      "feature_config_hash": "84cab1842b0e6be11bcd05846e29e432f2a0c874f9ca26c6539f22aa709c34eb"
+    },
+    {
+      "persona": "defensive-05",
+      "model_id": "vte-defensive-05-v1",
+      "display_name": "保守05·深价值保守",
+      "variant": "深价值保守",
+      "style_id": "defensive",
+      "style_label": "保守留现派",
+      "style_label_en": "Defensive",
+      "description": "只在极深折价且无负面新闻时出手。",
+      "portfolio": {
+        "top_k": 2,
+        "target_weight": 0.3,
+        "score_threshold": 0.5,
+        "deadzone": 0.05
+      },
+      "file": "defensive-05_model_export.json",
+      "path": "artifacts\\stage4\\models\\defensive-05_model_export.json",
+      "feature_config_hash": "84cab1842b0e6be11bcd05846e29e432f2a0c874f9ca26c6539f22aa709c34eb"
+    },
+    {
+      "persona": "defensive-06",
+      "model_id": "vte-defensive-06-v1",
+      "display_name": "保守06·极端留现",
+      "variant": "极端留现",
+      "style_id": "defensive",
+      "style_label": "保守留现派",
+      "style_label_en": "Defensive",
+      "description": "单标的最多30%仓位，极高现金保留，熊市抗跌、牛市跑得慢。",
+      "portfolio": {
+        "top_k": 1,
+        "target_weight": 0.3,
+        "score_threshold": 0.5,
+        "deadzone": 0.05
+      },
+      "file": "defensive-06_model_export.json",
+      "path": "artifacts\\stage4\\models\\defensive-06_model_export.json",
+      "feature_config_hash": "84cab1842b0e6be11bcd05846e29e432f2a0c874f9ca26c6539f22aa709c34eb"
+    },
+    {
+      "persona": "active-01",
+      "model_id": "vte-active-01-v1",
+      "display_name": "活跃01·短线反转",
+      "variant": "短线反转",
+      "style_id": "active",
+      "style_label": "高频活跃派",
+      "style_label_en": "Active",
+      "description": "小信号即调仓，偏好短期回落与价值修复，换手高。",
+      "portfolio": {
+        "top_k": 4,
+        "target_weight": 0.22,
+        "score_threshold": 0.46,
+        "deadzone": 0.05
+      },
+      "file": "active-01_model_export.json",
+      "path": "artifacts\\stage4\\models\\active-01_model_export.json",
+      "feature_config_hash": "84cab1842b0e6be11bcd05846e29e432f2a0c874f9ca26c6539f22aa709c34eb"
+    },
+    {
+      "persona": "active-02",
+      "model_id": "vte-active-02-v1",
+      "display_name": "活跃02·短线动量",
+      "variant": "短线动量",
+      "style_id": "active",
+      "style_label": "高频活跃派",
+      "style_label_en": "Active",
+      "description": "短周期收益动量，3只分散，频繁轮动。",
+      "portfolio": {
+        "top_k": 3,
+        "target_weight": 0.28,
+        "score_threshold": 0.47,
+        "deadzone": 0.05
+      },
+      "file": "active-02_model_export.json",
+      "path": "artifacts\\stage4\\models\\active-02_model_export.json",
+      "feature_config_hash": "84cab1842b0e6be11bcd05846e29e432f2a0c874f9ca26c6539f22aa709c34eb"
+    },
+    {
+      "persona": "active-03",
+      "model_id": "vte-active-03-v1",
+      "display_name": "活跃03·新闻快反",
+      "variant": "新闻快反",
+      "style_id": "active",
+      "style_label": "高频活跃派",
+      "style_label_en": "Active",
+      "description": "当日新闻冲击后快速调仓，波动与换手最高之一。",
+      "portfolio": {
+        "top_k": 3,
+        "target_weight": 0.28,
+        "score_threshold": 0.46,
+        "deadzone": 0.05
+      },
+      "file": "active-03_model_export.json",
+      "path": "artifacts\\stage4\\models\\active-03_model_export.json",
+      "feature_config_hash": "84cab1842b0e6be11bcd05846e29e432f2a0c874f9ca26c6539f22aa709c34eb"
+    },
+    {
+      "persona": "active-04",
+      "model_id": "vte-active-04-v1",
+      "display_name": "活跃04·板块轮动",
+      "variant": "板块轮动",
+      "style_id": "active",
+      "style_label": "高频活跃派",
+      "style_label_en": "Active",
+      "description": "围绕板块新闻与相对估值做4标的轮动。",
+      "portfolio": {
+        "top_k": 4,
+        "target_weight": 0.22,
+        "score_threshold": 0.46,
+        "deadzone": 0.05
+      },
+      "file": "active-04_model_export.json",
+      "path": "artifacts\\stage4\\models\\active-04_model_export.json",
+      "feature_config_hash": "84cab1842b0e6be11bcd05846e29e432f2a0c874f9ca26c6539f22aa709c34eb"
+    },
+    {
+      "persona": "active-05",
+      "model_id": "vte-active-05-v1",
+      "display_name": "活跃05·商品波段",
+      "variant": "商品波段",
+      "style_id": "active",
+      "style_label": "高频活跃派",
+      "style_label_en": "Active",
+      "description": "商品新闻与库存周期驱动，4只、低单票仓位。",
+      "portfolio": {
+        "top_k": 4,
+        "target_weight": 0.22,
+        "score_threshold": 0.46,
+        "deadzone": 0.05
+      },
+      "file": "active-05_model_export.json",
+      "path": "artifacts\\stage4\\models\\active-05_model_export.json",
+      "feature_config_hash": "84cab1842b0e6be11bcd05846e29e432f2a0c874f9ca26c6539f22aa709c34eb"
+    },
+    {
+      "persona": "active-06",
+      "model_id": "vte-active-06-v1",
+      "display_name": "活跃06·宏观择时",
+      "variant": "宏观择时",
+      "style_id": "active",
+      "style_label": "高频活跃派",
+      "style_label_en": "Active",
+      "description": "宏观新闻决定风险开合，叠加板块与价值。",
+      "portfolio": {
+        "top_k": 3,
+        "target_weight": 0.28,
+        "score_threshold": 0.46,
+        "deadzone": 0.05
+      },
+      "file": "active-06_model_export.json",
+      "path": "artifacts\\stage4\\models\\active-06_model_export.json",
+      "feature_config_hash": "84cab1842b0e6be11bcd05846e29e432f2a0c874f9ca26c6539f22aa709c34eb"
+    },
+    {
+      "persona": "event-01",
+      "model_id": "vte-event-01-v1",
+      "display_name": "事件01·事件驱动",
+      "variant": "事件驱动",
+      "style_id": "event",
+      "style_label": "新闻事件派",
+      "style_label_en": "Event",
+      "description": "围绕公司/板块/宏观/商品事件与景气周期交易。",
+      "portfolio": {
+        "top_k": 3,
+        "target_weight": 0.28,
+        "score_threshold": 0.48,
+        "deadzone": 0.05
+      },
+      "file": "event-01_model_export.json",
+      "path": "artifacts\\stage4\\models\\event-01_model_export.json",
+      "feature_config_hash": "84cab1842b0e6be11bcd05846e29e432f2a0c874f9ca26c6539f22aa709c34eb"
+    },
+    {
+      "persona": "event-02",
+      "model_id": "vte-event-02-v1",
+      "display_name": "事件02·商品景气",
+      "variant": "商品景气",
+      "style_id": "event",
+      "style_label": "新闻事件派",
+      "style_label_en": "Event",
+      "description": "围绕公司/板块/宏观/商品事件与景气周期交易。",
+      "portfolio": {
+        "top_k": 3,
+        "target_weight": 0.28,
+        "score_threshold": 0.48,
+        "deadzone": 0.05
+      },
+      "file": "event-02_model_export.json",
+      "path": "artifacts\\stage4\\models\\event-02_model_export.json",
+      "feature_config_hash": "84cab1842b0e6be11bcd05846e29e432f2a0c874f9ca26c6539f22aa709c34eb"
+    },
+    {
+      "persona": "event-03",
+      "model_id": "vte-event-03-v1",
+      "display_name": "事件03·公司事件",
+      "variant": "公司事件",
+      "style_id": "event",
+      "style_label": "新闻事件派",
+      "style_label_en": "Event",
+      "description": "围绕公司/板块/宏观/商品事件与景气周期交易。",
+      "portfolio": {
+        "top_k": 3,
+        "target_weight": 0.28,
+        "score_threshold": 0.47,
+        "deadzone": 0.05
+      },
+      "file": "event-03_model_export.json",
+      "path": "artifacts\\stage4\\models\\event-03_model_export.json",
+      "feature_config_hash": "84cab1842b0e6be11bcd05846e29e432f2a0c874f9ca26c6539f22aa709c34eb"
+    },
+    {
+      "persona": "event-04",
+      "model_id": "vte-event-04-v1",
+      "display_name": "事件04·板块轮动",
+      "variant": "板块轮动",
+      "style_id": "event",
+      "style_label": "新闻事件派",
+      "style_label_en": "Event",
+      "description": "围绕公司/板块/宏观/商品事件与景气周期交易。",
+      "portfolio": {
+        "top_k": 3,
+        "target_weight": 0.28,
+        "score_threshold": 0.48,
+        "deadzone": 0.05
+      },
+      "file": "event-04_model_export.json",
+      "path": "artifacts\\stage4\\models\\event-04_model_export.json",
+      "feature_config_hash": "84cab1842b0e6be11bcd05846e29e432f2a0c874f9ca26c6539f22aa709c34eb"
+    },
+    {
+      "persona": "event-05",
+      "model_id": "vte-event-05-v1",
+      "display_name": "事件05·宏观风险",
+      "variant": "宏观风险",
+      "style_id": "event",
+      "style_label": "新闻事件派",
+      "style_label_en": "Event",
+      "description": "围绕公司/板块/宏观/商品事件与景气周期交易。",
+      "portfolio": {
+        "top_k": 3,
+        "target_weight": 0.28,
+        "score_threshold": 0.47,
+        "deadzone": 0.05
+      },
+      "file": "event-05_model_export.json",
+      "path": "artifacts\\stage4\\models\\event-05_model_export.json",
+      "feature_config_hash": "84cab1842b0e6be11bcd05846e29e432f2a0c874f9ca26c6539f22aa709c34eb"
+    },
+    {
+      "persona": "event-06",
+      "model_id": "vte-event-06-v1",
+      "display_name": "事件06·逆向新闻",
+      "variant": "逆向新闻",
+      "style_id": "event",
+      "style_label": "新闻事件派",
+      "style_label_en": "Event",
+      "description": "对过热公司/板块新闻反向，商品景气正向。",
+      "portfolio": {
+        "top_k": 2,
+        "target_weight": 0.35,
+        "score_threshold": 0.5,
+        "deadzone": 0.05
+      },
+      "file": "event-06_model_export.json",
+      "path": "artifacts\\stage4\\models\\event-06_model_export.json",
+      "feature_config_hash": "84cab1842b0e6be11bcd05846e29e432f2a0c874f9ca26c6539f22aa709c34eb"
+    }
+  ],
+  "recommended": "value-03",
+  "model_count": 30,
+  "style_groups": [
+    {
+      "style_id": "value",
+      "style_label": "稳健价值派",
+      "style_label_en": "Value",
+      "description": "估值锚与盈利/景气，分批吸纳，换手中低。",
+      "model_count": 6
+    },
+    {
+      "style_id": "momentum",
+      "style_label": "趋势动量派",
+      "style_label_en": "Momentum",
+      "description": "近期涨跌与波动、产能和新闻景气，顺势进攻。",
+      "model_count": 6
+    },
+    {
+      "style_id": "defensive",
+      "style_label": "保守留现派",
+      "style_label_en": "Defensive",
+      "description": "高现金垫、低波动、规避负面公司事件。",
+      "model_count": 6
+    },
+    {
+      "style_id": "active",
+      "style_label": "高频活跃派",
+      "style_label_en": "Active",
+      "description": "对小信号和新闻快反，低阈值、多标的、高换手。",
+      "model_count": 6
+    },
+    {
+      "style_id": "event",
+      "style_label": "新闻事件派",
+      "style_label_en": "Event",
+      "description": "围绕公司/板块/宏观/商品事件与景气周期交易。",
+      "model_count": 6
+    }
+  ],
+  "feature_config": "feature_config_v3.json",
+  "feature_config_hash": "84cab1842b0e6be11bcd05846e29e432f2a0c874f9ca26c6539f22aa709c34eb",
+  "forward_vectors": "artifacts\\stage4\\forward_vectors.json"
+}

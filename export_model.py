@@ -42,6 +42,11 @@ def build_payload(persona, config, training, feature_config, feature_path, array
         'model_id': f'vte-{persona["id"]}-v1',
         'persona_name': persona['id'],
         'persona_label': persona['name'],
+        'display_name': persona.get('display_name', persona['name']),
+        'variant': persona.get('variant', persona['name']),
+        'style_id': persona.get('style_id', persona['id']),
+        'style_label': persona.get('style_label', persona['name']),
+        'style_label_en': persona.get('style_label_en', persona['id']),
         'description': persona['description'],
         'action_mode': 'continuous',
         'output_activation': config['output_activation'],
@@ -118,8 +123,9 @@ def main():
     config = load_personas(args.personas)
     feature_path = HERE / config['feature_config']
     feature_config = load_feature_config(feature_path)
-    train_dir = args.artifacts / 'training'
-    model_dir = args.artifacts / 'models'
+    artifacts = args.artifacts.resolve()
+    train_dir = artifacts / 'training'
+    model_dir = artifacts / 'models'
     model_dir.mkdir(parents=True, exist_ok=True)
     only = set(args.only or [persona['id'] for persona in config['personas']])
     models = {}
@@ -145,23 +151,45 @@ def main():
             json.dump(payload, stream, ensure_ascii=False, indent=2)
         model = ExportedModel(payload)
         models[payload['model_id']] = model
-        exported.append({'persona': persona['id'], 'model_id': payload['model_id'],
-                         'path': str(path.relative_to(HERE)), 'feature_config_hash': payload['feature_config_hash']})
+        exported.append({
+            'persona': persona['id'],
+            'model_id': payload['model_id'],
+            'display_name': payload['display_name'],
+            'variant': payload['variant'],
+            'style_id': payload['style_id'],
+            'style_label': payload['style_label'],
+            'style_label_en': payload['style_label_en'],
+            'description': payload['description'],
+            'portfolio': payload['portfolio'],
+            'file': path.name,
+            'path': str(path.relative_to(HERE)),
+            'feature_config_hash': payload['feature_config_hash'],
+        })
         print(f'exported {path} ({path.stat().st_size} bytes)')
     vectors = make_test_vectors(feature_path, models)
-    vector_path = args.artifacts / 'forward_vectors.json'
+    vector_path = artifacts / 'forward_vectors.json'
     with vector_path.open('w', encoding='utf-8') as stream:
         json.dump(vectors, stream, ensure_ascii=False, indent=2)
+    recommended = config.get('recommended') or config['personas'][0]['id']
+    styles = []
+    for style in config.get('styles', []):
+        styles.append({
+            'style_id': style['id'], 'style_label': style['label'],
+            'style_label_en': style.get('label_en', style['id']),
+            'description': style.get('description', ''),
+            'model_count': sum(1 for item in exported if item['style_id'] == style['id']),
+        })
     manifest_path = model_dir / 'manifest.json'
     with manifest_path.open('w', encoding='utf-8') as stream:
-        json.dump({'models': exported, 'recommended': 'value',
+        json.dump({'models': exported, 'recommended': recommended,
+                   'model_count': len(exported), 'style_groups': styles,
                    'feature_config': feature_path.name,
                    'feature_config_hash': feature_config_hash(feature_config),
                    'forward_vectors': str(vector_path.relative_to(HERE))},
                   stream, ensure_ascii=False, indent=2)
     # Convenience alias for the recommended model (does not replace per-persona files).
     recommended = model_dir / 'model_export.json'
-    source = model_dir / 'value_model_export.json'
+    source = model_dir / f'{config.get("recommended") or config["personas"][0]["id"]}_model_export.json'
     if source.exists():
         recommended.write_bytes(source.read_bytes())
     print(f'wrote {vector_path} and {manifest_path}')
